@@ -28,7 +28,8 @@
    AI 功能走访客在设置里填的 DeepSeek Key（deepseek-flash，直连
    api.deepseek.com），没填 Key 时给出明确提示。内置词典为
    Tomoshi 开放词库（JMdict 衍生，CC BY-SA，324,151 行），以
-   gzip+base64 纯文本形式打包在 assets/dict.js，首次查词时本地解码解压加载。
+   gzip+base64 纯文本形式分片打包在 assets/dict-1.js … dict-5.js，
+   首次查词时按顺序加载全部分片、拼接后本地解码解压加载。
    ===================================================================== */
 (function () {
   "use strict";
@@ -533,9 +534,10 @@
   }
 
   /* ---------------- 内置词典（Tomoshi 开放词库） ----------------
-     数据文件 assets/dict.js（纯文本：324,151 行 TSV 的 gzip 字节经
-     base64 编码，每行 word⇥reading⇥pos⇥verbClass⇥meaningZh⇥level），
-     首次需要时加载脚本、解码解压进内存；
+     数据文件 assets/dict-1.js … dict-5.js（纯文本：324,151 行 TSV 的
+     gzip 字节经 base64 编码后按序切分的 5 个分片，每片 <2MB；每行
+     word⇥reading⇥pos⇥verbClass⇥meaningZh⇥level），
+     首次需要时按顺序加载全部分片、拼接后解码解压进内存；
      查词/联想全部在本地完成。与本地版 dict_words 表同数据、同口径。 */
   var DICT_LEVEL_ORDER = { N5: 0, N4: 1, N3: 2, N2: 3, N1: 4 };
   var dictRows = null;       /* [word, reading, pos, verbClass, meaningZh, level][] */
@@ -544,20 +546,32 @@
   var dictIndex = null;      /* 联想前缀索引 */
   var dictPromise = null;
   function dictZhKey(word, reading) { return word + "\u0000" + reading; }
-  function loadDictDataScript() {
-    /* 词典数据脚本 assets/dict.js（纯文本 base64），按需懒加载一次 */
-    if (window.__DICT_B64__) return Promise.resolve();
-    if (loadDictDataScript.p) return loadDictDataScript.p;
-    loadDictDataScript.p = new Promise(function (resolve, reject) {
+  var DICT_SHARD_COUNT = 5; /* assets/dict-1.js … dict-5.js，每片 <2MB */
+  function loadDictShard(idx) {
+    return new Promise(function (resolve, reject) {
       var s = document.createElement("script");
-      s.src = new URL("assets/dict.js", window.location.href).toString();
+      s.src = "assets/dict-" + (idx + 1) + ".js";
       s.onload = function () {
-        if (window.__DICT_B64__) resolve();
-        else reject(new Error("词典数据为空"));
+        if (typeof (window.__DICT_PARTS__ || [])[idx] === "string") resolve();
+        else reject(new Error("词典分片为空"));
       };
-      s.onerror = function () { reject(new Error("词典数据脚本加载失败")); };
+      s.onerror = function () { reject(new Error("词典分片加载失败")); };
       document.head.appendChild(s);
     });
+  }
+  function loadDictDataScript() {
+    /* 词典数据分片（纯文本 base64），首次需要时按顺序加载全部 5 片、
+       拼接成完整 base64 后走原解码逻辑，只加载一次 */
+    if (window.__DICT_B64__) return Promise.resolve();
+    if (loadDictDataScript.p) return loadDictDataScript.p;
+    loadDictDataScript.p = (async function () {
+      window.__DICT_PARTS__ = window.__DICT_PARTS__ || [];
+      for (var i = 0; i < DICT_SHARD_COUNT; i++) {
+        if (typeof window.__DICT_PARTS__[i] !== "string") await loadDictShard(i);
+      }
+      window.__DICT_B64__ = window.__DICT_PARTS__.join("");
+      if (!window.__DICT_B64__) throw new Error("词典数据为空");
+    })();
     loadDictDataScript.p.catch(function () { loadDictDataScript.p = null; });
     return loadDictDataScript.p;
   }
@@ -3789,7 +3803,7 @@
   /* ---------------- fetch 拦截（无隧道环境时的兜底） ---------------- */
   var actionsUrl = (function () {
     try {
-      var base = new URL(window.location.href);
+      var base = new URL(document.baseURI);
       base.hash = "";
       base.search = "";
       return new URL("./actions", base).toString();
@@ -3816,7 +3830,7 @@
       if (actionsUrl && url === actionsUrl) isActions = true;
       else {
         try {
-          var u = new URL(url, window.location.href);
+          var u = new URL(url, document.baseURI);
           if (/\/actions$/.test(u.pathname)) isActions = true;
         } catch (e) {}
       }
@@ -3876,7 +3890,7 @@
     }
     var target = null;
     try {
-      var base2 = new URL(window.location.href);
+      var base2 = new URL(document.baseURI);
       base2.hash = "";
       base2.search = "";
       target = new URL(cleanPath, base2).toString();

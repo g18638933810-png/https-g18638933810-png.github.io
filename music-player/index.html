@@ -220,6 +220,22 @@ progress{width:100%;height:6px;accent-color:var(--accent)}
 .eqrow{display:flex;align-items:center;gap:10px;padding:6px 0}
 .eqrow output{width:44px;text-align:right;font-size:13px;color:var(--label2);font-variant-numeric:tabular-nums}
 input[type=range]{accent-color:var(--accent)}
+/* 开放音源库 */
+.lic-tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(0,122,255,.14);color:#0066cc;vertical-align:2px;margin-left:6px;white-space:nowrap}
+@media (prefers-color-scheme:dark){.lic-tag{color:#6db3ff}}
+.lic-tag.cc0{background:rgba(52,199,89,.16);color:#1d7a36}
+@media (prefers-color-scheme:dark){.lic-tag.cc0{color:#5be584}}
+.open-thumb{width:52px;height:52px;border-radius:9px;object-fit:cover;flex:none;background:var(--fill)}
+.open-meta{font-size:12px;color:var(--label2);line-height:1.5;word-break:break-all}
+.open-src-link{color:var(--accent2);text-decoration:none;font-size:13px;font-weight:500}
+.row.unmatched{opacity:.52}
+.row.unmatched .t{color:var(--label2)}
+.spinner{width:22px;height:22px;border-radius:50%;border:3px solid var(--fill2);border-top-color:var(--accent2);animation:spin .8s linear infinite;display:inline-block;vertical-align:-6px;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.skel-row{display:flex;gap:12px;align-items:center;padding:10px 12px}
+.skel{border-radius:8px;background:linear-gradient(90deg,var(--fill) 25%,var(--fill2) 50%,var(--fill) 75%);background-size:200% 100%;animation:skel 1.2s infinite}
+@keyframes skel{to{background-position:-200% 0}}
+.open-actions{display:flex;gap:2px;flex:none}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}
 }
@@ -273,7 +289,7 @@ input[type=range]{accent-color:var(--accent)}
     <!-- AI 搜歌 -->
     <section class="view" id="view-ai" aria-label="AI 搜歌">
       <div class="view-head"><h1 class="large">AI 搜歌</h1></div>
-      <p class="sub" style="margin:4px 0 0">用一句话描述想听的歌，或输入歌名与歌手。AI 只负责理解需求并整理候选，音频仅从公共领域、Creative Commons、官方开放接口或你提供的直链导入，导入前会再次确认来源与授权。</p>
+      <p class="sub" style="margin:4px 0 0">用一句话描述想听的歌，或输入歌名与歌手。开启「开放音源库匹配」后，会自动去 Openverse 与 Internet Archive 两个开放库里找真实可下载的音频（公共领域 / Creative Commons），带许可证与来源页，试听和导入都走真实直链。没填 AI Key 时，输入关键词也能直接搜开放库；填了 Key 时，AI 先整理候选，再逐首去开放库匹配，匹配不到的会灰显标注，不会编造链接。音频仅从开放库、官方开放接口或你提供的直链导入，导入前会再次确认来源与授权。</p>
       <div id="aiKeyWarn"></div>
       <div class="group">
         <div class="field"><label for="aiDesc">描述你想听的歌</label><textarea id="aiDesc" placeholder="例如：适合夜里开车的舒缓爵士，女声，有钢琴"></textarea></div>
@@ -302,6 +318,10 @@ input[type=range]{accent-color:var(--accent)}
       </div>
       <p class="note" id="aiTestStatus" aria-live="polite"></p>
       <p class="note">DeepSeek 预设下，Base URL 与模型名已预填，你只需在 DeepSeek 开放平台创建 API Key 后粘贴到上方即可。Key 只保存在本机 localStorage，默认掩码显示，不会写进导出的备份；应用不内置任何 Key、没有自有后端中转，测试、查余额与搜歌请求都由你的浏览器直连服务商。</p>
+      <h2 class="sec" style="font-size:20px">开放音源库</h2>
+      <div class="group">
+        <div class="switchrow"><span>开放音源库匹配<span class="caption" style="display:block">Openverse + Internet Archive，免 Key 直连，搜歌时自动匹配真实直链与许可证</span></span><span class="switch"><input type="checkbox" id="setOpenLib" checked><span class="tr"></span></span></div>
+      </div>
       <h2 class="sec" style="font-size:20px">播放</h2>
       <div class="group">
         <div class="field"><label for="setDefMode">默认播放模式</label>
@@ -435,7 +455,7 @@ const ICON={
 };
 /* ================= 设置 ================= */
 const AI_PRESETS={deepseek:{url:"https://api.deepseek.com",model:"deepseek-flash"},openai:{url:"https://api.openai.com/v1",model:"gpt-4o-mini"}};
-const DEFSET={aiProvider:"deepseek",aiUrl:AI_PRESETS.deepseek.url,aiKey:"",aiModel:AI_PRESETS.deepseek.model,defMode:"order",lyricsOn:true,lyricsFirst:false,theme:"system",volume:1,speed:1,eqPreset:"flat",eqGains:[0,0,0,0,0],lyricOffsets:{}};
+const DEFSET={aiProvider:"deepseek",aiUrl:AI_PRESETS.deepseek.url,aiKey:"",aiModel:AI_PRESETS.deepseek.model,defMode:"order",lyricsOn:true,lyricsFirst:false,theme:"system",volume:1,speed:1,eqPreset:"flat",eqGains:[0,0,0,0,0],lyricOffsets:{},openLib:true};
 let SET={...DEFSET},savedRaw=null;
 try{const raw=localStorage.getItem("museplayer.settings");if(raw){savedRaw=JSON.parse(raw);SET={...DEFSET,...savedRaw}}}catch(e){}
 /* 迁移：原始存档里没有服务商字段（旧版本）时按其已存 URL 推断；URL / 模型为空时补 DeepSeek 默认值，不覆盖已有值 */
@@ -572,9 +592,11 @@ function thumbHTML(song,cls="thumb"){const u=coverURL(song);
   if(u)return `<img class="${cls}" src="${u}" alt="">`;
   return `<span class="${cls==='thumb'?'thumb-ph':cls}" style="background:${gradFor(song.title+song.artist)}">${cls==='thumb'?ICON.note.replace("<svg",'<svg width="22" height="22"'):""}</span>`}
 function songRowHTML(song,extra=""){const playing=song.id===currentId;
+  const lic=song.license?`<span class="lic-tag ${/cc0|public domain|公共领域/i.test(song.license)?"cc0":""}">${esc(song.license)}</span>`:"";
+  const srcLine=song.sourceName||song.sourcePage?`<span class="s" style="display:block;font-size:12px">来源：${esc(song.sourceName||song.source||"")}${song.license?" · "+esc(song.license):""}</span>`:"";
   return `<div class="row ${playing?"playing":""}" data-play="${song.id}" role="button" tabindex="0" aria-label="播放 ${esc(song.title)}">
     ${thumbHTML(song)}
-    <span class="meta"><span class="t">${esc(song.title)}</span><span class="s" style="display:block">${esc(song.artist)} · ${esc(song.album)}</span></span>
+    <span class="meta"><span class="t">${esc(song.title)}${lic}</span><span class="s" style="display:block">${esc(song.artist)} · ${esc(song.album)}</span>${srcLine}</span>
     <span class="eq-bars"><i></i><i></i><i></i></span>
     <span class="dur">${fmtT(song.duration)}</span>
     <span class="rowbtns">
@@ -619,7 +641,7 @@ function openAlbum(name){const ss=songs.filter(s=>s.album===name);openSheet("专
 function openArtist(name){const ss=songs.filter(s=>s.artist===name);openSheet("歌手 · "+name,`<button class="btn" id="shPlayAll" style="margin-bottom:10px">播放全部</button><div class="group" style="margin:0">${ss.map(s=>songRowHTML(s)).join("")}</div>`);
   $("#shPlayAll").addEventListener("click",()=>{closeSheet();playQueue(ss.map(s=>s.id),0)});bindSongList($("#sheetBody"))}
 async function toggleFav(id){const s=songById(id);if(!s)return;s.favorite=!s.favorite;await dbPut("songs",stripSong(s));syncFavUI();renderLibrary();renderPlaylists();renderSearch()}
-function stripSong(s){return{id:s.id,title:s.title,artist:s.artist,album:s.album,duration:s.duration,cover:s.cover||null,lyrics:s.lyrics||"",fingerprint:s.fingerprint,via:s.via,size:s.size,source:s.source||"local",addedAt:s.addedAt,playCount:s.playCount||0,lastPlayed:s.lastPlayed||0,favorite:!!s.favorite}}
+function stripSong(s){return{id:s.id,title:s.title,artist:s.artist,album:s.album,duration:s.duration,cover:s.cover||null,lyrics:s.lyrics||"",fingerprint:s.fingerprint,via:s.via,size:s.size,source:s.source||"local",license:s.license||"",licenseUrl:s.licenseUrl||"",sourcePage:s.sourcePage||"",sourceName:s.sourceName||"",addedAt:s.addedAt,playCount:s.playCount||0,lastPlayed:s.lastPlayed||0,favorite:!!s.favorite}}
 /* ---- 歌曲菜单 ---- */
 function songMenu(id){const s=songById(id);if(!s)return;
   openSheet(s.title,`<div class="group" style="margin:0">
@@ -647,7 +669,9 @@ function addToPlaylistSheet(songId){
   openSheet("添加到歌单",`<div class="group" style="margin:0">${playlists.map(p=>`<button class="row" data-pl="${p.id}"><span class="pl-cover" style="background:${gradFor(p.name)}">${ICON.list}</span><span class="meta"><span class="t">${esc(p.name)}</span><span class="s" style="display:block">${p.songIds.length} 首</span></span></button>`).join("")}</div>`);
   $$("#sheetBody [data-pl]").forEach(b=>b.addEventListener("click",async()=>{const p=playlists.find(x=>x.id===b.dataset.pl);
     if(!p.songIds.includes(songId))p.songIds.push(songId);await dbPut("playlists",p);closeSheet();toast("已添加到「"+p.name+"」");renderPlaylists()}))}
-function editSongSheet(s){openSheet("编辑歌曲信息",`
+function editSongSheet(s){const licBlock=(s.license||s.sourcePage||s.sourceName)?`<div class="group" style="padding:12px 16px"><div class="caption">来源与许可证</div><div style="font-size:14px;margin-top:4px;line-height:1.6">${s.sourceName?`来源：${esc(s.sourceName)}<br>`:""}${s.license?`许可证：${esc(s.license)}${s.licenseUrl?` · <a class="open-src-link" href="${esc(s.licenseUrl)}" target="_blank" rel="noopener">许可证原文</a>`:""}<br>`:""}${s.sourcePage?`来源页：<a class="open-src-link" href="${esc(s.sourcePage)}" target="_blank" rel="noopener">${esc(s.sourcePage)}</a>`:""}</div></div>`:"";
+  openSheet("编辑歌曲信息",`
+  ${licBlock}
   <div class="group"><div class="field"><label>标题</label><input id="eTitle" value="${esc(s.title)}"></div>
   <div class="field"><label>歌手</label><input id="eArtist" value="${esc(s.artist)}"></div>
   <div class="field"><label>专辑</label><input id="eAlbum" value="${esc(s.album)}"></div></div>
@@ -701,13 +725,21 @@ function renderSearch(){const q=$("#searchInput").value.trim().toLowerCase();con
 <script>
 /* ================= 导入 ================= */
 const AUDIO_EXT=/\.(mp3|m4a|aac|wav|flac|ogg|opus|webm)$/i;
-async function importBlob(blob,fileName,source,lyricsText){
+async function importBlob(blob,fileName,source,lyricsText,extra){
   const fp=await sha256(blob);
   if(songs.some(s=>s.fingerprint===fp))return{status:"dup"};
   const meta=await parseMetadata(blob,fileName);
   const dur=await probeDuration(blob);
+  const ex=extra||{};
+  // 开放库等外部来源提供了可信的标题/创作者时，优先用它覆盖文件名解析的弱结果
+  let title=meta.title,artist=meta.artist,album=meta.album,cover=meta.cover;
+  if(ex.title&&(title==="未知歌曲"||/^\d+[-_ ]/.test(title)||title.length<2))title=ex.title;
+  else if(ex.title&&ex.forceMeta){title=ex.title}
+  if(ex.artist&&(artist==="未知歌手"||ex.forceMeta))artist=ex.artist;
+  if(ex.album&&ex.forceMeta)album=ex.album;
+  if(!cover&&ex.coverBlob)cover=ex.coverBlob;
   const id=uid();const via=await saveAudio(id,blob);
-  const song={id,title:meta.title,artist:meta.artist,album:meta.album,duration:dur,cover:meta.cover,lyrics:lyricsText||"",fingerprint:fp,via,size:blob.size,source:source||"local",addedAt:Date.now(),playCount:0,lastPlayed:0,favorite:false};
+  const song={id,title,artist,album,duration:dur||ex.duration||0,cover,lyrics:lyricsText||"",fingerprint:fp,via,size:blob.size,source:source||"local",license:ex.license||"",licenseUrl:ex.licenseUrl||"",sourcePage:ex.sourcePage||"",sourceName:ex.sourceName||"",addedAt:Date.now(),playCount:0,lastPlayed:0,favorite:false};
   await dbPut("songs",stripSong(song));songs.push(song);return{status:"ok",song}}
 async function importFiles(fileList){
   const files=[...fileList];if(!files.length)return;
@@ -727,14 +759,18 @@ async function importFiles(fileList){
 async function urlImportDialog(){
   const url=await promptBox("通过链接导入","粘贴你有权使用的音频直链（支持跨域公开的 mp3 / m4a 等文件）。导入前请确认你对该文件拥有使用权。","https://example.com/song.mp3");
   if(!url)return;await importFromURL(url,"url")}
-async function importFromURL(url,source){
+async function importFromURL(url,source,extra){
   toast("正在下载音频…");
-  let resp;try{resp=await fetch(url)}catch(e){toast("下载失败：网络错误或对方不允许跨域下载");return null}
-  if(!resp.ok){toast("下载失败：服务器返回 "+resp.status);return null}
+  let resp;try{resp=await fetch(url)}catch(e){if(extra&&extra.throwOnError)throw new Error("网络错误或对方不允许跨域下载（CORS 被拦截）");toast("下载失败：网络错误或对方不允许跨域下载");return null}
+  if(!resp.ok){if(extra&&extra.throwOnError)throw new Error("服务器返回 "+resp.status);toast("下载失败：服务器返回 "+resp.status);return null}
   const blob=await resp.blob();
-  if(!(blob.type||"").startsWith("audio")&&!AUDIO_EXT.test(url.split("?")[0])){toast("链接内容不是音频文件");return null}
-  const name=decodeURIComponent(url.split("/").pop().split("?")[0])||"网络歌曲.mp3";
-  const r=await importBlob(blob,name,source||"url","");
+  if(!(blob.type||"").startsWith("audio")&&!AUDIO_EXT.test(url.split("?")[0])&&!(extra&&extra.filetype&&AUDIO_EXT.test("."+extra.filetype))){toast("链接内容不是音频文件");return null}
+  let name="网络歌曲.mp3";try{name=decodeURIComponent(url.split("/").pop().split("?")[0])||name}catch(e){}
+  if(extra&&extra.title&&(!/\.(mp3|m4a|ogg|flac|wav)$/i.test(name)))name=(extra.title.replace(/[\\/:*?"<>|]/g," ").trim()||"song")+"."+(extra.filetype||"mp3");
+  // 尝试抓封面（失败不影响导入）
+  let coverBlob=null;
+  if(extra&&extra.thumbnail){try{const cr=await fetch(extra.thumbnail);if(cr.ok){const cb=await cr.blob();if((cb.type||"").startsWith("image"))coverBlob=cb}}catch(e){}}
+  const r=await importBlob(blob,name,source||"url","",{...(extra||{}),coverBlob});
   if(r.status==="dup"){toast("这首歌已在资料库中");return null}
   toast("已导入《"+r.song.title+"》");renderLibrary();renderSearch();updateStats();return r.song}
 /* ================= 播放引擎 ================= */
@@ -962,6 +998,7 @@ async function queryAiBalance(){
   catch(e){aiStatus("余额查询失败：网络错误，请稍后重试。","var(--red)")}}
 function bindSettings(){
   $("#setAiProvider").value=SET.aiProvider;$("#setAiUrl").value=SET.aiUrl;$("#setAiKey").value=SET.aiKey;$("#setAiModel").value=SET.aiModel;
+  const ol=$("#setOpenLib");if(ol)ol.checked=SET.openLib!==false;
   $("#setDefMode").value=SET.defMode;$("#setLyricsOn").checked=SET.lyricsOn;$("#setLyricsFirst").checked=SET.lyricsFirst;$("#setTheme").value=SET.theme;
   syncAiProviderUI();
   $("#setAiProvider").addEventListener("change",e=>{const p=e.target.value;SET.aiProvider=p;
@@ -972,6 +1009,7 @@ function bindSettings(){
   $("#setAiModel").addEventListener("change",e=>{SET.aiModel=e.target.value.trim();saveSettings()});
   $("#btnTestAi").addEventListener("click",testAiConnection);
   $("#btnBalance").addEventListener("click",queryAiBalance);
+  const ol2=$("#setOpenLib");if(ol2)ol2.addEventListener("change",e=>{SET.openLib=e.target.checked;saveSettings();toast(SET.openLib?"开放音源库匹配已开启":"开放音源库匹配已关闭")});
   $("#setDefMode").addEventListener("change",e=>{SET.defMode=e.target.value;saveSettings();applyDefMode();syncTransport();toast("默认播放模式已保存")});
   $("#setLyricsOn").addEventListener("change",e=>{SET.lyricsOn=e.target.checked;saveSettings();if(!SET.lyricsOn)setLyricsShown(false);renderLyrics()});
   $("#setLyricsFirst").addEventListener("change",e=>{SET.lyricsFirst=e.target.checked;saveSettings()});
@@ -986,7 +1024,7 @@ async function updateStats(){try{const est=navigator.storage&&navigator.storage.
     $("#statCount").textContent=songs.length+" 首"}catch(e){$("#statCount").textContent=songs.length+" 首"}}
 function exportBackup(){const data={app:"museplayer",version:1,exportedAt:new Date().toISOString(),
   note:"本备份仅含歌曲元数据、歌单与设置，不含音频文件；恢复后音频需按标题重新导入，歌单会按歌曲指纹/标题匹配。",
-  songs:songs.map(s=>({title:s.title,artist:s.artist,album:s.album,duration:s.duration,fingerprint:s.fingerprint,favorite:s.favorite,lyrics:s.lyrics||""})),
+  songs:songs.map(s=>({title:s.title,artist:s.artist,album:s.album,duration:s.duration,fingerprint:s.fingerprint,favorite:s.favorite,lyrics:s.lyrics||"",license:s.license||"",licenseUrl:s.licenseUrl||"",sourcePage:s.sourcePage||"",sourceName:s.sourceName||"",source:s.source||""})),
   playlists:playlists.map(p=>({name:p.name,songTitles:p.songIds.map(id=>{const s=songById(id);return s?s.title:null}).filter(Boolean)})),
   settings:{defMode:SET.defMode,lyricsOn:SET.lyricsOn,theme:SET.theme}};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const a=document.createElement("a");
@@ -1011,12 +1049,168 @@ async function clearAll(){const r=await confirmBox("清除全部音乐","确定�
 function aiConfigured(){return SET.aiUrl&&SET.aiKey&&SET.aiModel}
 function renderAiWarn(){const w=$("#aiKeyWarn");
   const pname=SET.aiProvider==="deepseek"?"DeepSeek":SET.aiProvider==="openai"?"OpenAI":"自定义服务";
-  w.innerHTML=aiConfigured()?`<p class="note" style="color:var(--green)">AI 服务已配置（${pname} · ${esc(SET.aiModel)}），可使用自然语言搜歌。</p>`
-   :`<div class="group" style="padding:14px 16px"><b>尚未配置 AI 服务</b><p class="note" style="padding:6px 0 8px">默认使用 DeepSeek：去设置页粘贴你的 DeepSeek API Key 即可启用自然语言搜歌，Base URL 与模型名已经预填好。未配置时为「直链模式」，可在上方粘贴你有权使用的音频直链直接导入。</p><button class="btn secondary" id="goSetAi">去设置页粘贴 DeepSeek Key</button></div>`;
+  const openOn=SET.openLib!==false;
+  w.innerHTML=aiConfigured()?`<p class="note" style="color:var(--green)">AI 服务已配置（${pname} · ${esc(SET.aiModel)}）${openOn?"，开放音源库匹配已开启，AI 候选会自动去 Openverse / Internet Archive 找真实直链。":"，开放音源库匹配已关闭，仅显示 AI 候选。"} </p>`
+   :`<div class="group" style="padding:14px 16px"><b>${openOn?"开放音源库可直接搜索":"尚未配置 AI 服务"}</b><p class="note" style="padding:6px 0 8px">${openOn?"不用填 AI Key 也能搜：在上方输入歌名 / 歌手 / 关键词，点「搜寻候选歌曲」会直接查 Openverse 与 Internet Archive 两个开放库。想要自然语言理解与候选整理，再去设置页粘贴 DeepSeek API Key 启用 AI 模式。":"去设置页粘贴 DeepSeek API Key 启用自然语言搜歌，或开启「开放音源库匹配」后直接搜开放库；也可以在上方粘贴你有权使用的音频直链导入。"}</p><button class="btn secondary" id="goSetAi">去设置页粘贴 DeepSeek Key</button></div>`;
   const b=$("#goSetAi");if(b)b.addEventListener("click",()=>switchTab("settings"))}
 function aiCoverHTML(c){const init=esc((c.title||"?").trim().charAt(0)||"乐");return `<span class="ai-cover" style="background:${gradFor((c.title||"")+(c.artist||""))}">${init}</span>`}
 let aiResults=[];
-function renderAiResults(){$("#aiResults").innerHTML=aiResults.length?`<h2 class="sec">候选结果</h2><div class="group">${aiResults.map((c,i)=>`
+let openResults=[];
+let unmatchedAi=[];
+let openSearchErrors={};
+/* ---------- 开放音源库：许可证格式化 ---------- */
+function formatOVLicense(item){
+  const code=String(item.license||"").toLowerCase().trim();
+  const ver=String(item.license_version||"").trim();
+  if(code==="cc0")return "CC0"+(ver?" "+ver:" 1.0");
+  if(code==="pdm"||code==="publicdomain"||code==="public domain")return "Public Domain";
+  if(code.startsWith("by")){const parts=code.split("-").map(x=>x.toUpperCase());return "CC "+parts.join("-")+(ver?" "+ver:"")}
+  if(code)return ("CC "+code.toUpperCase()+(ver?" "+ver:""));
+  return "CC（见来源页）";
+}
+function licIsCC0(lic){return /cc0|public domain|公共领域/i.test(lic||"")}
+/* ---------- Openverse ---------- */
+async function searchOpenverse(query){
+  const url="https://api.openverse.org/v1/audio/?q="+encodeURIComponent(query)+"&page_size=20&license_type=all&filter_dead=false";
+  const resp=await fetch(url,{headers:{"Accept":"application/json"}});
+  if(resp.status===429)throw new Error("Openverse 限流（429），请稍后再试");
+  if(!resp.ok)throw new Error("Openverse 返回 "+resp.status);
+  const data=await resp.json();
+  const list=Array.isArray(data.results)?data.results:[];
+  return list.filter(r=>r&&r.url&&r.title).map(r=>({
+    title:r.title||"未知歌曲",
+    artist:r.creator||"未知创作者",
+    album:"",
+    url:r.url,
+    sourcePage:r.foreign_landing_url||r.detail_url||"",
+    license:formatOVLicense(r),
+    licenseUrl:r.license_url||"",
+    duration:r.duration?Math.round(r.duration/1000):0,
+    filetype:(()=>{let ft=(r.filetype||"").toLowerCase().replace(/^\./,"");if(ft.startsWith("mp3"))ft="mp3";else if(ft.startsWith("ogg"))ft="ogg";else if(ft.startsWith("flac"))ft="flac";else if(ft.startsWith("m4a"))ft="m4a";else if(ft.startsWith("wav"))ft="wav";if(!/^(mp3|ogg|flac|m4a|wav|opus)$/.test(ft))ft="mp3";return ft})(),
+    thumbnail:r.thumbnail||"",
+    sourceLib:"Openverse",
+    sourceName:"Openverse · "+(r.provider||r.source||"开放库"),
+    rawProvider:r.provider||""
+  }));
+}
+/* ---------- Internet Archive ---------- */
+function parseIALength(v){
+  if(v==null)return 0;
+  if(typeof v==="number")return Math.round(v);
+  const s=String(v).trim();
+  if(/^\d+(\.\d+)?$/.test(s))return Math.round(parseFloat(s));
+  const parts=s.split(":").map(Number);
+  if(parts.length===2&&parts.every(n=>!isNaN(n)))return parts[0]*60+parts[1];
+  if(parts.length===3&&parts.every(n=>!isNaN(n)))return parts[0]*3600+parts[1]*60+parts[2];
+  return 0;
+}
+function pickIAFile(files){
+  if(!Array.isArray(files))return null;
+  const audioExt=/\.(mp3|ogg|flac|m4a|wav|opus)$/i;
+  const cands=files.filter(f=>{
+    if(!f||!f.name||!audioExt.test(f.name))return false;
+    const fmt=String(f.format||"").toLowerCase();
+    if(/sample|preview|thumbnail|image|text|metadata|torrent|xml|json/.test(fmt))return false;
+    if(/_sample|__ia_thumb|_files\.xml|_meta\.xml|_meta\.sqlite/i.test(f.name))return false;
+    // 排除明显的试听片段命名
+    if(/sample|preview/i.test(f.name))return false;
+    return /mp3|ogg|flac|m4a|mpeg|vorbis|wave|audio/.test(fmt)||audioExt.test(f.name);
+  });
+  if(!cands.length)return null;
+  const score=f=>{
+    const n=f.name.toLowerCase();let s=0;
+    if(n.endsWith(".mp3"))s+=40;else if(n.endsWith(".ogg"))s+=30;else if(n.endsWith(".flac"))s+=20;else if(n.endsWith(".m4a"))s+=15;
+    if(String(f.source||"").toLowerCase()==="original")s+=20;
+    const sz=parseInt(f.size||"0",10);if(sz>800000)s+=10;else if(sz>200000)s+=5;
+    if(/derivative/.test(String(f.format||"").toLowerCase()))s-=5;
+    return s;
+  };
+  cands.sort((a,b)=>score(b)-score(a));
+  return cands[0];
+}
+async function searchArchive(query){
+  const q="("+query+") AND mediatype:audio";
+  const url="https://archive.org/advancedsearch.php?q="+encodeURIComponent(q)+"&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=year&rows=20&page=1&output=json";
+  const resp=await fetch(url,{headers:{"Accept":"application/json"}});
+  if(!resp.ok)throw new Error("Internet Archive 返回 "+resp.status);
+  const data=await resp.json();
+  const docs=(data&&data.response&&data.response.docs)||[];
+  const limited=docs.slice(0,12);
+  const results=[];
+  await Promise.all(limited.map(async doc=>{
+    try{
+      const mr=await fetch("https://archive.org/metadata/"+encodeURIComponent(doc.identifier));
+      if(!mr.ok)return;
+      const meta=await mr.json();
+      const file=pickIAFile(meta.files||[]);
+      if(!file)return;
+      const md=meta.metadata||{};
+      const licUrl=md.licenseurl||"";
+      let licLabel="Internet Archive · 公共领域/CC（以来源页为准）";
+      if(licUrl){if(/creativecommons\.org\/publicdomain\/zero/i.test(licUrl))licLabel="CC0";else if(/creativecommons\.org\/licenses\/by-sa/i.test(licUrl))licLabel="CC BY-SA";else if(/creativecommons\.org\/licenses\/by-nc/i.test(licUrl))licLabel="CC BY-NC";else if(/creativecommons\.org\/licenses\/by/i.test(licUrl))licLabel="CC BY";else if(/publicdomain/i.test(licUrl))licLabel="Public Domain"}
+      const creator=Array.isArray(doc.creator)?doc.creator.join(", "):(doc.creator||md.creator||"未知创作者");
+      const title=(Array.isArray(doc.title)?doc.title[0]:doc.title)||md.title||doc.identifier;
+      const ext=(file.name.split(".").pop()||"mp3").toLowerCase();
+      results.push({
+        title:String(title),
+        artist:String(creator||"未知创作者"),
+        album:"",
+        url:"https://archive.org/download/"+doc.identifier+"/"+encodeURIComponent(file.name),
+        sourcePage:"https://archive.org/details/"+doc.identifier,
+        license:licLabel,
+        licenseUrl:licUrl||"",
+        duration:parseIALength(file.length),
+        filetype:ext,
+        thumbnail:"https://archive.org/services/img/"+doc.identifier,
+        sourceLib:"Internet Archive",
+        sourceName:"Internet Archive",
+        rawProvider:"archive.org"
+      });
+    }catch(e){}
+  }));
+  return results;
+}
+/* ---------- 合并去重 ---------- */
+function dedupeOpen(list){
+  const seen=new Map();
+  for(const r of list){const k=((r.title||"").toLowerCase().trim()+"|"+(r.artist||"").toLowerCase().trim()+"|"+(r.url||"").toLowerCase());if(!seen.has(k))seen.set(k,r)}
+  return [...seen.values()];
+}
+function openThumbHTML(c){
+  if(c.thumbnail)return `<span style="position:relative;display:inline-flex;flex:none"><img class="open-thumb" src="${esc(c.thumbnail)}" alt="" loading="lazy" onerror="this.style.display='none'"><span class="ai-cover" style="background:${gradFor((c.title||"")+(c.artist||""))};position:absolute;inset:0;z-index:-1">${esc((c.title||"?").trim().charAt(0)||"乐")}</span></span>`;
+  return aiCoverHTML(c);
+}
+function renderOpenResults(){
+  const wrap=$("#aiResults");
+  const hasOpen=openResults.length>0;
+  const hasUnmatched=unmatchedAi.length>0;
+  if(!hasOpen&&!hasUnmatched){wrap.innerHTML="";return}
+  let html="";
+  if(hasOpen){
+    html+=`<h2 class="sec">开放音源库结果 <span class="caption">${openResults.length} 首 · Openverse / Internet Archive</span></h2><div class="group">`+openResults.map((c,i)=>`
+  <div class="row">${openThumbHTML(c)}<span class="meta"><span class="t">${esc(c.title)}<span class="lic-tag ${licIsCC0(c.license)?"cc0":""}">${esc(c.license||"来源待确认")}</span></span>
+  <span class="s" style="display:block">${esc(c.artist||"未知创作者")}${c.duration?" · "+fmtT(c.duration):""}${c.filetype?" · "+esc(c.filetype.toUpperCase()):""}</span>
+  <span class="open-meta" style="display:block">来源：${esc(c.sourceName||c.sourceLib||"开放库")}${c.sourcePage?` · <a class="open-src-link" href="${esc(c.sourcePage)}" target="_blank" rel="noopener">来源页</a>`:""}</span></span>
+  <span class="open-actions"><button class="mini-btn" data-openprev="${i}" aria-label="试听">${ICON.play.replace("<svg",'<svg width="20" height="20"')}</button>
+  <button class="mini-btn" data-openimp="${i}" aria-label="导入" style="color:var(--accent2)">${ICON.plus}</button></span></div>`).join("")+`</div>`;
+  }
+  if(openSearchErrors.openverse||openSearchErrors.archive){
+    const msgs=[];if(openSearchErrors.openverse)msgs.push("Openverse："+openSearchErrors.openverse);if(openSearchErrors.archive)msgs.push("Internet Archive："+openSearchErrors.archive);
+    html+=`<p class="note" style="color:var(--orange)">${esc(msgs.join("；"))}${hasOpen?"。已保留另一库的结果。":""}</p>`;
+  }
+  if(hasUnmatched){
+    html+=`<h2 class="sec">AI 候选 · 开放库暂无</h2><div class="group">`+unmatchedAi.map(c=>`
+  <div class="row unmatched">${aiCoverHTML(c)}<span class="meta"><span class="t">${esc(c.title)}<span class="lic-tag">开放库暂无此曲</span></span>
+  <span class="s" style="display:block">${esc(c.artist||"未知歌手")} · 开放库暂无此曲，未生成任何链接</span></span></div>`).join("")+`</div>`;
+  }
+  wrap.innerHTML=html;
+  $$("#aiResults [data-openprev]").forEach(b=>b.addEventListener("click",()=>previewOpen(+b.dataset.openprev,b)));
+  $$("#aiResults [data-openimp]").forEach(b=>b.addEventListener("click",()=>importOpen(+b.dataset.openimp)));
+}
+function renderAiResults(){
+  // 兼容旧 AI 候选渲染（开放库关闭时使用）
+  if(openResults.length||unmatchedAi.length){renderOpenResults();return}
+  $("#aiResults").innerHTML=aiResults.length?`<h2 class="sec">候选结果</h2><div class="group">${aiResults.map((c,i)=>`
   <div class="row">${aiCoverHTML(c)}<span class="meta"><span class="t">${esc(c.title)}<span class="tag">${esc(c.license||"来源待确认")}</span></span>
   <span class="s" style="display:block">${esc(c.artist||"未知歌手")} · 来源：${esc(c.source||"未知")}</span></span>
   ${c.url?`<button class="mini-btn" data-aiprev="${i}" aria-label="试听">${ICON.play.replace("<svg",'<svg width="20" height="20"')}</button>`:""}
@@ -1024,35 +1218,142 @@ function renderAiResults(){$("#aiResults").innerHTML=aiResults.length?`<h2 class
   :"" ;
   $$("#aiResults [data-aiprev]").forEach(b=>b.addEventListener("click",()=>previewAi(+b.dataset.aiprev,b)));
   $$("#aiResults [data-aiimp]").forEach(b=>b.addEventListener("click",()=>importAi(+b.dataset.aiimp)))}
-let previewingIdx=-1;
+let previewingIdx=-1, previewingOpenIdx=-1;
+function stopAllPreview(){
+  const pa=$("#previewAudio");try{pa.pause();pa.removeAttribute("src");pa.load()}catch(e){}
+  previewingIdx=-1;previewingOpenIdx=-1;
+  $$("#aiResults [data-aiprev], #aiResults [data-openprev]").forEach(b=>{b.innerHTML=ICON.play.replace("<svg",'<svg width="20" height="20"')});
+}
 function previewAi(i,btn){const c=aiResults[i];const pa=$("#previewAudio");
-  if(previewingIdx===i&&!pa.paused){pa.pause();btn.innerHTML=ICON.play.replace("<svg",'<svg width="20" height="20"');previewingIdx=-1;return}
-  pa.src=c.url;pa.play().then(()=>{btn.innerHTML=ICON.pause.replace("<svg",'<svg width="20" height="20"');previewingIdx=i}).catch(()=>toast("试听失败：链接不可用或不允许跨域播放"))}
+  if(previewingIdx===i&&!pa.paused){stopAllPreview();return}
+  stopAllPreview();pa.src=c.url;pa.play().then(()=>{btn.innerHTML=ICON.pause.replace("<svg",'<svg width="20" height="20"');previewingIdx=i;previewingOpenIdx=-1}).catch(()=>toast("试听失败：链接不可用或不允许跨域播放"))}
+function previewOpen(i,btn){const c=openResults[i];if(!c)return;const pa=$("#previewAudio");
+  if(previewingOpenIdx===i&&!pa.paused){stopAllPreview();return}
+  stopAllPreview();pa.src=c.url;pa.play().then(()=>{btn.innerHTML=ICON.pause.replace("<svg",'<svg width="20" height="20"');previewingOpenIdx=i;previewingIdx=-1}).catch(()=>toast("试听失败：链接不可用或不允许跨域播放"))}
+$("#previewAudio").addEventListener("ended",()=>stopAllPreview());
 async function importAi(i){const c=aiResults[i];if(!c)return;
   if(!c.url){toast("这条结果没有可下载的直链，无法导入");return}
   const r=await confirmBox("确认导入来源与授权","《"+c.title+"》— "+(c.artist||"")+"\n来源："+(c.source||"未知")+"\n授权："+(c.license||"未标注")+"\n链接："+c.url+"\n\n请确认你有权将该音频下载并保存在本地设备中。应用仅接受公共领域、Creative Commons、官方开放接口或你自有权利的音源。",[{label:"我确认有权使用并导入",value:true,cls:"primary"}]);
-  if(!r)return;const s=await importFromURL(c.url,"ai");if(s)toast("已导入到资料库")}
+  if(!r)return;try{const s=await importFromURL(c.url,"ai");if(s)toast("已导入到资料库")}catch(e){toast("导入失败："+(e.message||"网络错误"))}}
+async function importOpen(i){const c=openResults[i];if(!c)return;
+  stopAllPreview();
+  const licLine=c.licenseUrl?("\n许可证原文："+c.licenseUrl):"";
+  const r=await confirmBox("确认导入来源与授权","《"+c.title+"》— "+(c.artist||"")+"\n来源库："+(c.sourceName||c.sourceLib||"开放库")+"\n许可证："+(c.license||"未标注")+licLine+"\n来源页："+(c.sourcePage||"无")+"\n音频直链："+c.url+"\n\n请确认你有权将该音频下载并保存在本地设备中。许可证信息会随歌曲一起保存到资料库。",[{label:"我确认有权使用并导入",value:true,cls:"primary"}]);
+  if(!r)return;
+  const status=$("#aiStatus");status.innerHTML='<span class="spinner"></span>正在下载并导入《'+esc(c.title)+'》…';
+  try{
+    const s=await importFromURL(c.url, c.sourceLib==="Internet Archive"?"archive":"openverse", {title:c.title,artist:c.artist,filetype:c.filetype,license:c.license,licenseUrl:c.licenseUrl,sourcePage:c.sourcePage,sourceName:c.sourceName||c.sourceLib,thumbnail:c.thumbnail,duration:c.duration,forceMeta:true,throwOnError:true});
+    if(s){status.textContent="已导入《"+s.title+"》（"+(c.license||"")+"），可在资料库播放。"}
+    else{status.textContent="这首歌已在资料库中，未重复导入。"}
+  }catch(e){
+    status.textContent="导入失败："+(e.message||"网络错误");
+    const act=await confirmBox("导入失败","《"+c.title+"》下载失败："+(e.message||"网络错误")+"\n\n可能是对方服务器不允许跨域下载（CORS）或网络不稳定。你可以打开来源页，在原站试听或手动下载后用「资料库 → 导入音乐」导入本地文件。\n来源页："+(c.sourcePage||c.url),[{label:"打开来源页",value:"open",cls:"primary"}]);
+    if(act==="open"&&c.sourcePage)window.open(c.sourcePage,"_blank","noopener");
+  }
+}
+/* 并行查两个开放库，谁先回先渲染 */
+async function searchOpenLibsParallel(query,onDone){
+  openSearchErrors={};
+  const tasks=[];
+  const ovP=searchOpenverse(query).then(list=>{openResults=dedupeOpen([...openResults,...list]);renderOpenResults();return list}).catch(e=>{openSearchErrors.openverse=e.message||"请求失败";renderOpenResults();return[]});
+  const iaP=searchArchive(query).then(list=>{openResults=dedupeOpen([...openResults,...list]);renderOpenResults();return list}).catch(e=>{openSearchErrors.archive=e.message||"请求失败";renderOpenResults();return[]});
+  tasks.push(ovP,iaP);
+  const all=await Promise.all(tasks);
+  if(onDone)onDone(all);
+  return openResults;
+}
+function scoreMatch(candidate,result){
+  const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g," ").trim();
+  const ct=norm(candidate.title),ca=norm(candidate.artist),rt=norm(result.title),ra=norm(result.artist);
+  let score=0;
+  if(ct&&rt&&(rt.includes(ct)||ct.includes(rt)))score+=50;
+  if(ca&&ra&&(ra.includes(ca)||ca.includes(ra)))score+=30;
+  // 词重叠兜底
+  const cw=new Set((ct+" "+ca).split(" ").filter(Boolean));let hit=0;cw.forEach(w=>{if((rt+" "+ra).includes(w))hit++});
+  score+=hit*4;
+  return score;
+}
+async function matchCandidateInOpenLibs(candidate){
+  const q=((candidate.title||"")+" "+(candidate.artist||"")).trim();
+  if(!q)return null;
+  let pool=[];
+  try{pool.push(...await searchOpenverse(q))}catch(e){}
+  try{pool.push(...await searchArchive(q))}catch(e){}
+  pool=dedupeOpen(pool);
+  if(!pool.length)return null;
+  let best=null,bestScore=-1;
+  for(const r of pool){const s=scoreMatch(candidate,r);if(s>bestScore){bestScore=s;best=r}}
+  // 阈值：标题或歌手至少有实质重叠才算匹配上，避免乱配
+  if(best&&bestScore>=28)return best;
+  return null;
+}
+function showOpenSkeleton(){
+  $("#aiResults").innerHTML=`<h2 class="sec">开放音源库结果</h2><div class="group">${[1,2,3].map(()=>`<div class="skel-row"><span class="skel" style="width:52px;height:52px"></span><span style="flex:1"><span class="skel" style="display:block;height:16px;width:62%;margin-bottom:8px"></span><span class="skel" style="display:block;height:13px;width:42%"></span></span></div>`).join("")}</div><p class="note"><span class="spinner"></span>正在查询 Openverse 与 Internet Archive…</p>`;
+}
 $("#btnAiSearch").addEventListener("click",async()=>{
   const desc=$("#aiDesc").value.trim(),kw=$("#aiKeyword").value.trim(),direct=$("#aiDirect").value.trim();
   const status=$("#aiStatus");
-  if(direct){const s=await importFromURL(direct,"direct");status.textContent=s?"直链已导入到资料库。":"直链导入失败，请检查链接。";return}
+  if(direct){try{const s=await importFromURL(direct,"direct");status.textContent=s?"直链已导入到资料库。":"直链导入失败，请检查链接。"}catch(e){status.textContent="直链导入失败："+(e.message||"网络错误")}return}
   if(!desc&&!kw){status.textContent="请先填写想听的描述、关键词，或粘贴音频直链。";return}
-  if(!aiConfigured()){status.textContent="未配置 AI 服务：当前为直链降级模式，自然语言搜歌不可用。请到设置页粘贴 DeepSeek API Key（Base URL 与模型已预填），或在上方粘贴音频直链导入。";renderAiWarn();return}
+  const openOn=SET.openLib!==false;
+  const query=(kw||desc).trim();
+  stopAllPreview();
+  /* 路径 A：开放库开启 + 非 AI 自然语言场景（无 Key，或只有关键词）→ 直接查开放库 */
+  const useAiFirst=openOn&&aiConfigured()&&desc&&desc.length>=4&&kw!==desc;
+  // 判定：填了描述且已配置 AI，且描述不是简单歌名（较长）时走 AI 候选→匹配；其余走关键词直查开放库
+  const aiFirst=openOn&&aiConfigured()&&!!desc&&!kw;
+  const aiOnly=!openOn&&aiConfigured();
+  if(openOn&&!aiFirst){
+    openResults=[];unmatchedAi=[];aiResults=[];openSearchErrors={};
+    showOpenSkeleton();
+    status.innerHTML='<span class="spinner"></span>正在开放音源库中搜索「'+esc(query)+'」…';
+    $("#btnAiSearch").disabled=true;
+    try{
+      await searchOpenLibsParallel(query);
+      if(openResults.length)status.textContent="在开放音源库找到 "+openResults.length+" 首可导入的歌曲。点试听可预览，点 + 导入到资料库，许可证会一并保存。";
+      else{
+        const errBits=[];if(openSearchErrors.openverse)errBits.push("Openverse "+openSearchErrors.openverse);if(openSearchErrors.archive)errBits.push("Internet Archive "+openSearchErrors.archive);
+        status.textContent="开放库里没有找到「"+query+"」"+(errBits.length?"（"+errBits.join("；")+"）":"")+"。开放库以古典、独立、电子、老录音为主，商业流行歌通常不在其中；换个关键词（如作曲家英文名、曲名英文）再试试。";
+        if(!openResults.length&&!unmatchedAi.length)$("#aiResults").innerHTML=`<div class="empty"><h3>开放库暂无结果</h3><p>开放音源库以古典、独立、电子与老录音为主，商业流行歌通常不在其中。试试英文曲名、作曲家名，或更具体的关键词。</p></div>`+(errBits.length?`<p class="note" style="color:var(--orange)">${esc(errBits.join("；"))}</p>`:"");
+      }
+    }finally{$("#btnAiSearch").disabled=false}
+    return;
+  }
+  if(!openOn&&!aiConfigured()){status.textContent="未配置 AI 服务且开放音源库已关闭：请到设置页粘贴 DeepSeek API Key，或开启「开放音源库匹配」后直接搜开放库，也可以在上方粘贴音频直链导入。";renderAiWarn();return}
+  if(!aiConfigured()){status.textContent="未配置 AI 服务：请到设置页粘贴 DeepSeek API Key（Base URL 与模型已预填），或开启开放音源库匹配后用关键词直查。";renderAiWarn();return}
+  /* 路径 B：AI 先产候选 */
   status.textContent="正在请求你的 AI 服务整理候选…";$("#btnAiSearch").disabled=true;
+  openResults=[];unmatchedAi=[];aiResults=[];
   const prompt="你是音乐检索助手。根据用户需求，列出最多 8 首可能符合的歌曲。只能推荐满足以下来源之一的作品：公共领域、Creative Commons 授权、官方开放接口可免费下载、或广为人知的免费合法曲库（如 Wikimedia Commons、Free Music Archive、musopen）。对每首歌尽量给出可直接下载的音频文件直链 url（没有把握时留空字符串），并标注来源 source 与授权 license。只返回 JSON，不要任何解释文字，格式：{\"candidates\":[{\"title\":\"\",\"artist\":\"\",\"album\":\"\",\"source\":\"\",\"license\":\"\",\"url\":\"\",\"reason\":\"\"}]}\n用户需求："+(desc||"")+"\n关键词："+(kw||"");
   try{const url=chatCompletionsURL(SET.aiUrl);
     const body={model:SET.aiModel,messages:[{role:"user",content:prompt}],temperature:0.4,response_format:{type:"json_object"}};
     const send=()=>fetch(url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+SET.aiKey},body:JSON.stringify(body)});
     let resp=await send();
-    if(!resp.ok&&resp.status===400){delete body.response_format;resp=await send()} /* 个别兼容接口不接受 response_format，去掉后重试一次 */
+    if(!resp.ok&&resp.status===400){delete body.response_format;resp=await send()}
     if(!resp.ok)throw new Error(resp.status===401?"Key 无效（401），请到设置页检查 API Key":resp.status===402?"账户余额不足（402），请先充值":"服务返回 "+resp.status);
     const data=await resp.json();const content=data.choices&&data.choices[0]&&data.choices[0].message?data.choices[0].message.content:"";
     const m=content.match(/\{[\s\S]*\}/);if(!m)throw new Error("返回内容无法解析");
     const parsed=JSON.parse(m[0]);aiResults=(parsed.candidates||[]).filter(c=>c&&c.title);
-    status.textContent=aiResults.length?("找到 "+aiResults.length+" 条候选。带直链的结果可试听；导入前请再次确认授权。"):"AI 没有返回候选，换个描述试试。";
-    renderAiResults()}
-  catch(e){status.textContent="AI 请求失败："+(e.message||"网络错误")+"。请检查设置页的 Base URL、Key 与模型名，或改用直链导入。"}
+    if(!aiResults.length){status.textContent="AI 没有返回候选，换个描述试试。";renderAiResults();return}
+    if(!openOn){
+      status.textContent="找到 "+aiResults.length+" 条候选。带直链的结果可试听；导入前请再次确认授权。";
+      renderAiResults();return;
+    }
+    /* AI 候选逐首去开放库匹配 */
+    status.innerHTML='<span class="spinner"></span>AI 已给出 '+aiResults.length+' 首候选，正在逐首去开放音源库匹配真实直链…';
+    showOpenSkeleton();
+    for(const cand of aiResults){
+      const hit=await matchCandidateInOpenLibs(cand);
+      if(hit){if(!openResults.some(r=>r.url===hit.url))openResults.push(hit)}
+      else unmatchedAi.push(cand);
+      renderOpenResults();
+    }
+    status.textContent="匹配完成："+openResults.length+" 首在开放库找到真实直链可导入，"+unmatchedAi.length+" 首开放库暂无此曲（已灰显，未编造链接）。";
+    if(!openResults.length&&!unmatchedAi.length)renderOpenResults();
+  }
+  catch(e){status.textContent="AI 请求失败："+(e.message||"网络错误")+"。请检查设置页的 Base URL、Key 与模型名，或改用关键词直接搜开放库。"}
   finally{$("#btnAiSearch").disabled=false}});
+
 /* ================= 初始化 ================= */
 (async function init(){
   applyTheme();

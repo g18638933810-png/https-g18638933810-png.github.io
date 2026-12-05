@@ -55,8 +55,9 @@ h2.sec{font-size:22px;font-weight:700;margin:24px 0 8px}
 /* ============ 布局 ============ */
 #app{position:fixed;inset:0;display:flex;flex-direction:column}
 main{flex:1;position:relative;overflow:hidden}
-.view{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--sat) + 8px) 16px calc(var(--mini-h) + var(--tab-h) + var(--sab) + 24px);opacity:0;pointer-events:none;visibility:hidden;transform:translateY(4px);transition:opacity .25s ease,transform .25s var(--spring),visibility 0s linear .25s}
-.view.active{opacity:1;pointer-events:auto;visibility:visible;transform:none;transition:opacity .25s ease,transform .25s var(--spring),visibility 0s}
+.view{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--sat) + 8px) 16px calc(var(--mini-h) + var(--tab-h) + var(--sab) + 24px);display:none}
+.view.active{display:block;animation:viewIn .25s var(--spring)}
+@keyframes viewIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .view-head{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:8px 0 4px}
 .view-head .actions{display:flex;gap:2px}
 .icon-btn{width:44px;height:44px;border-radius:50%;background:var(--fill);color:var(--label)}
@@ -287,13 +288,20 @@ input[type=range]{accent-color:var(--accent)}
     <!-- 设置 -->
     <section class="view" id="view-settings" aria-label="设置">
       <div class="view-head"><h1 class="large">设置</h1></div>
-      <h2 class="sec" style="font-size:20px">AI 服务（OpenAI 兼容接口）</h2>
+      <h2 class="sec" style="font-size:20px">AI 服务（默认 DeepSeek）</h2>
       <div class="group">
-        <div class="field"><label for="setAiUrl">Base URL</label><input id="setAiUrl" type="url" placeholder="https://api.openai.com/v1" inputmode="url" autocomplete="off"></div>
-        <div class="field"><label for="setAiKey">API Key</label><input id="setAiKey" type="password" placeholder="仅保存在本机浏览器" autocomplete="off"></div>
-        <div class="field"><label for="setAiModel">模型名</label><input id="setAiModel" type="text" placeholder="例如 gpt-4o-mini" autocomplete="off"></div>
+        <div class="field"><label for="setAiProvider">服务商预设</label>
+          <select id="setAiProvider"><option value="deepseek">DeepSeek（默认）</option><option value="openai">OpenAI</option><option value="custom">自定义</option></select></div>
+        <div class="field"><label for="setAiUrl">Base URL</label><input id="setAiUrl" type="url" placeholder="https://api.deepseek.com" inputmode="url" autocomplete="off"></div>
+        <div class="field"><label for="setAiKey">API Key</label><input id="setAiKey" type="password" placeholder="粘贴你的 API Key，仅保存在本机浏览器" autocomplete="off"></div>
+        <div class="field"><label for="setAiModel">模型名</label><input id="setAiModel" type="text" placeholder="deepseek-flash" autocomplete="off"><div class="caption" id="aiModelHint" style="margin-top:4px"></div></div>
       </div>
-      <p class="note">Key 只保存在本机 localStorage，应用不内置任何 Key、没有自有后端中转，请求由你的浏览器直连你填写的服务。</p>
+      <div class="btnrow" style="margin-top:10px">
+        <button class="btn blue" id="btnTestAi">测试连接</button>
+        <button class="btn secondary hidden" id="btnBalance">查询余额</button>
+      </div>
+      <p class="note" id="aiTestStatus" aria-live="polite"></p>
+      <p class="note">DeepSeek 预设下，Base URL 与模型名已预填，你只需在 DeepSeek 开放平台创建 API Key 后粘贴到上方即可。Key 只保存在本机 localStorage，默认掩码显示，不会写进导出的备份；应用不内置任何 Key、没有自有后端中转，测试、查余额与搜歌请求都由你的浏览器直连服务商。</p>
       <h2 class="sec" style="font-size:20px">播放</h2>
       <div class="group">
         <div class="field"><label for="setDefMode">默认播放模式</label>
@@ -426,9 +434,22 @@ const ICON={
   check:'<svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
 };
 /* ================= 设置 ================= */
-const DEFSET={aiUrl:"",aiKey:"",aiModel:"",defMode:"order",lyricsOn:true,lyricsFirst:false,theme:"system",volume:1,speed:1,eqPreset:"flat",eqGains:[0,0,0,0,0],lyricOffsets:{}};
-let SET={...DEFSET};
-try{const raw=localStorage.getItem("museplayer.settings");if(raw)SET={...DEFSET,...JSON.parse(raw)}}catch(e){}
+const AI_PRESETS={deepseek:{url:"https://api.deepseek.com",model:"deepseek-flash"},openai:{url:"https://api.openai.com/v1",model:"gpt-4o-mini"}};
+const DEFSET={aiProvider:"deepseek",aiUrl:AI_PRESETS.deepseek.url,aiKey:"",aiModel:AI_PRESETS.deepseek.model,defMode:"order",lyricsOn:true,lyricsFirst:false,theme:"system",volume:1,speed:1,eqPreset:"flat",eqGains:[0,0,0,0,0],lyricOffsets:{}};
+let SET={...DEFSET},savedRaw=null;
+try{const raw=localStorage.getItem("museplayer.settings");if(raw){savedRaw=JSON.parse(raw);SET={...DEFSET,...savedRaw}}}catch(e){}
+/* 迁移：原始存档里没有服务商字段（旧版本）时按其已存 URL 推断；URL / 模型为空时补 DeepSeek 默认值，不覆盖已有值 */
+(function migrateAiSettings(){const u=SET.aiUrl||"";
+  if(savedRaw&&!("aiProvider" in savedRaw)){const su=savedRaw.aiUrl||"";SET.aiProvider=/deepseek\.com/i.test(su)?"deepseek":/api\.openai\.com/i.test(su)?"openai":su?"custom":"deepseek"}
+  if(!u)SET.aiUrl=AI_PRESETS.deepseek.url;
+  if(!SET.aiModel)SET.aiModel=SET.aiProvider==="openai"?AI_PRESETS.openai.model:AI_PRESETS.deepseek.model;
+  if(!AI_PRESETS[SET.aiProvider]&&SET.aiProvider!=="custom")SET.aiProvider="custom";
+  saveSettings()})();
+/* 拼装 chat/completions 地址：兼容末尾斜杠、带 /v1 或不带，避免 // 与重复路径 */
+function chatCompletionsURL(base){let b=String(base||"").trim().replace(/\/+$/,"");
+  if(/\/chat\/completions$/i.test(b))return b;
+  return b+"/chat/completions"}
+function isDeepSeekActive(){return SET.aiProvider==="deepseek"||/deepseek\.com/i.test(SET.aiUrl||"")}
 function saveSettings(){try{localStorage.setItem("museplayer.settings",JSON.stringify(SET))}catch(e){}}
 function applyTheme(){const t=SET.theme;if(t==="system")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",t)}
 /* ================= 存储：IndexedDB + OPFS ================= */
@@ -901,12 +922,56 @@ $("#btnUrlImport").addEventListener("click",urlImportDialog);
 $("#fileInput").addEventListener("change",e=>{importFiles(e.target.files);e.target.value=""});
 $("#btnNewPlaylist").addEventListener("click",createPlaylistFlow);
 /* ================= 设置页 ================= */
+function syncAiProviderUI(){
+  $("#btnBalance").classList.toggle("hidden",!isDeepSeekActive());
+  const h=$("#aiModelHint");if(!h)return;
+  h.textContent=SET.aiProvider==="deepseek"?"可选模型：deepseek-flash（默认，速度快）或 deepseek-chat，可直接修改。"
+    :SET.aiProvider==="openai"?"例如 gpt-4o-mini，可直接修改。"
+    :"填写服务商提供的模型名。"}
+function readAiInputs(){SET.aiProvider=$("#setAiProvider").value;SET.aiUrl=$("#setAiUrl").value.trim();SET.aiKey=$("#setAiKey").value.trim();SET.aiModel=$("#setAiModel").value.trim()}
+function aiStatus(msg,color){const st=$("#aiTestStatus");st.textContent=msg;st.style.color=color||"var(--label2)"}
+async function testAiConnection(){
+  readAiInputs();saveSettings();syncAiProviderUI();renderAiWarn();
+  if(!SET.aiUrl||!SET.aiKey||!SET.aiModel){aiStatus("请先填好 Base URL、API Key 与模型名，再测试连接。","var(--red)");return}
+  aiStatus("正在测试连接…");
+  try{
+    const resp=await fetch(chatCompletionsURL(SET.aiUrl),{method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+SET.aiKey},
+      body:JSON.stringify({model:SET.aiModel,messages:[{role:"user",content:"ping"}],max_tokens:1,temperature:0})});
+    if(resp.ok){const data=await resp.json().catch(()=>({}));
+      aiStatus("连接成功，服务返回模型："+(data.model||SET.aiModel)+"。可以去「AI 搜歌」使用了。","var(--green)");return}
+    if(resp.status===401)aiStatus("连接失败：API Key 无效或未授权（401），请检查 Key 是否粘贴完整、有没有多余空格。","var(--red)");
+    else if(resp.status===402)aiStatus("连接失败：账户余额不足（402），请先到服务商平台充值后再试。","var(--red)");
+    else if(resp.status===429)aiStatus("连接失败：请求过于频繁或额度受限（429），请稍后再试。","var(--red)");
+    else if(resp.status===404)aiStatus("连接失败：接口不存在（404），请检查 Base URL 与模型名是否正确。","var(--red)");
+    else aiStatus("连接失败：服务返回 "+resp.status+"，请检查 Base URL、API Key 与模型名。","var(--red)")}
+  catch(e){aiStatus("连接失败：网络错误，或浏览器跨域被服务商拦截。请检查网络与 Base URL 后重试。","var(--red)")}}
+async function queryAiBalance(){
+  readAiInputs();saveSettings();
+  if(!SET.aiKey){aiStatus("请先粘贴 DeepSeek API Key，再查询余额。","var(--red)");return}
+  aiStatus("正在查询余额…");
+  try{
+    const resp=await fetch("https://api.deepseek.com/user/balance",{headers:{"Authorization":"Bearer "+SET.aiKey,"Accept":"application/json"}});
+    if(resp.status===401){aiStatus("余额查询失败：API Key 无效（401）。","var(--red)");return}
+    if(!resp.ok){aiStatus("余额查询失败：服务返回 "+resp.status+"。","var(--red)");return}
+    const data=await resp.json();const infos=Array.isArray(data.balance_infos)?data.balance_infos:[];
+    const info=infos.find(i=>i.currency==="CNY")||infos[0];
+    if(!info){aiStatus("余额查询完成，但服务没有返回余额信息。");return}
+    const sym=info.currency==="CNY"?"¥":info.currency==="USD"?"$":(info.currency+" ");
+    aiStatus("DeepSeek 余额：总余额 "+sym+info.total_balance+"（充值 "+sym+info.topped_up_balance+"，赠送 "+sym+info.granted_balance+"）"+(data.is_available?"，当前可用。":"，当前不可用，请充值。"),data.is_available?"var(--green)":"var(--red)")}
+  catch(e){aiStatus("余额查询失败：网络错误，请稍后重试。","var(--red)")}}
 function bindSettings(){
-  $("#setAiUrl").value=SET.aiUrl;$("#setAiKey").value=SET.aiKey;$("#setAiModel").value=SET.aiModel;
+  $("#setAiProvider").value=SET.aiProvider;$("#setAiUrl").value=SET.aiUrl;$("#setAiKey").value=SET.aiKey;$("#setAiModel").value=SET.aiModel;
   $("#setDefMode").value=SET.defMode;$("#setLyricsOn").checked=SET.lyricsOn;$("#setLyricsFirst").checked=SET.lyricsFirst;$("#setTheme").value=SET.theme;
-  $("#setAiUrl").addEventListener("change",e=>{SET.aiUrl=e.target.value.trim();saveSettings();renderAiWarn()});
+  syncAiProviderUI();
+  $("#setAiProvider").addEventListener("change",e=>{const p=e.target.value;SET.aiProvider=p;
+    if(AI_PRESETS[p]){SET.aiUrl=AI_PRESETS[p].url;SET.aiModel=AI_PRESETS[p].model;$("#setAiUrl").value=SET.aiUrl;$("#setAiModel").value=SET.aiModel}
+    saveSettings();syncAiProviderUI();renderAiWarn();aiStatus(p==="custom"?"已切换为自定义服务商，Base URL 与模型名可自由填写。":"已填入 "+(p==="deepseek"?"DeepSeek":"OpenAI")+" 的 Base URL 与模型名，粘贴 API Key 后点「测试连接」。")});
+  $("#setAiUrl").addEventListener("change",e=>{SET.aiUrl=e.target.value.trim();saveSettings();syncAiProviderUI();renderAiWarn()});
   $("#setAiKey").addEventListener("change",e=>{SET.aiKey=e.target.value.trim();saveSettings();renderAiWarn()});
   $("#setAiModel").addEventListener("change",e=>{SET.aiModel=e.target.value.trim();saveSettings()});
+  $("#btnTestAi").addEventListener("click",testAiConnection);
+  $("#btnBalance").addEventListener("click",queryAiBalance);
   $("#setDefMode").addEventListener("change",e=>{SET.defMode=e.target.value;saveSettings();applyDefMode();syncTransport();toast("默认播放模式已保存")});
   $("#setLyricsOn").addEventListener("change",e=>{SET.lyricsOn=e.target.checked;saveSettings();if(!SET.lyricsOn)setLyricsShown(false);renderLyrics()});
   $("#setLyricsFirst").addEventListener("change",e=>{SET.lyricsFirst=e.target.checked;saveSettings()});
@@ -945,8 +1010,9 @@ async function clearAll(){const r=await confirmBox("清除全部音乐","确定�
 /* ================= AI 搜歌 ================= */
 function aiConfigured(){return SET.aiUrl&&SET.aiKey&&SET.aiModel}
 function renderAiWarn(){const w=$("#aiKeyWarn");
-  w.innerHTML=aiConfigured()?`<p class="note" style="color:var(--green)">AI 服务已配置（${esc(SET.aiModel)}），可使用自然语言搜歌。</p>`
-   :`<div class="group" style="padding:14px 16px"><b>尚未配置 AI 服务</b><p class="note" style="padding:6px 0 8px">未填 Key 时降级为「直链模式」：可在上方粘贴你有权使用的音频直链直接导入；自然语言搜歌需要在设置页填写 Base URL、API Key 与模型名。</p><button class="btn secondary" id="goSetAi">去设置页填写</button></div>`;
+  const pname=SET.aiProvider==="deepseek"?"DeepSeek":SET.aiProvider==="openai"?"OpenAI":"自定义服务";
+  w.innerHTML=aiConfigured()?`<p class="note" style="color:var(--green)">AI 服务已配置（${pname} · ${esc(SET.aiModel)}），可使用自然语言搜歌。</p>`
+   :`<div class="group" style="padding:14px 16px"><b>尚未配置 AI 服务</b><p class="note" style="padding:6px 0 8px">默认使用 DeepSeek：去设置页粘贴你的 DeepSeek API Key 即可启用自然语言搜歌，Base URL 与模型名已经预填好。未配置时为「直链模式」，可在上方粘贴你有权使用的音频直链直接导入。</p><button class="btn secondary" id="goSetAi">去设置页粘贴 DeepSeek Key</button></div>`;
   const b=$("#goSetAi");if(b)b.addEventListener("click",()=>switchTab("settings"))}
 function aiCoverHTML(c){const init=esc((c.title||"?").trim().charAt(0)||"乐");return `<span class="ai-cover" style="background:${gradFor((c.title||"")+(c.artist||""))}">${init}</span>`}
 let aiResults=[];
@@ -971,13 +1037,15 @@ $("#btnAiSearch").addEventListener("click",async()=>{
   const status=$("#aiStatus");
   if(direct){const s=await importFromURL(direct,"direct");status.textContent=s?"直链已导入到资料库。":"直链导入失败，请检查链接。";return}
   if(!desc&&!kw){status.textContent="请先填写想听的描述、关键词，或粘贴音频直链。";return}
-  if(!aiConfigured()){status.textContent="未配置 AI 服务：当前为直链降级模式，自然语言搜歌不可用。请到设置页填写 Base URL、API Key 与模型名，或在上方粘贴音频直链导入。";renderAiWarn();return}
+  if(!aiConfigured()){status.textContent="未配置 AI 服务：当前为直链降级模式，自然语言搜歌不可用。请到设置页粘贴 DeepSeek API Key（Base URL 与模型已预填），或在上方粘贴音频直链导入。";renderAiWarn();return}
   status.textContent="正在请求你的 AI 服务整理候选…";$("#btnAiSearch").disabled=true;
   const prompt="你是音乐检索助手。根据用户需求，列出最多 8 首可能符合的歌曲。只能推荐满足以下来源之一的作品：公共领域、Creative Commons 授权、官方开放接口可免费下载、或广为人知的免费合法曲库（如 Wikimedia Commons、Free Music Archive、musopen）。对每首歌尽量给出可直接下载的音频文件直链 url（没有把握时留空字符串），并标注来源 source 与授权 license。只返回 JSON，不要任何解释文字，格式：{\"candidates\":[{\"title\":\"\",\"artist\":\"\",\"album\":\"\",\"source\":\"\",\"license\":\"\",\"url\":\"\",\"reason\":\"\"}]}\n用户需求："+(desc||"")+"\n关键词："+(kw||"");
-  try{const base=SET.aiUrl.replace(/\/+$/,"");
-    const resp=await fetch(base+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+SET.aiKey},
-      body:JSON.stringify({model:SET.aiModel,messages:[{role:"user",content:prompt}],temperature:0.4})});
-    if(!resp.ok)throw new Error("服务返回 "+resp.status);
+  try{const url=chatCompletionsURL(SET.aiUrl);
+    const body={model:SET.aiModel,messages:[{role:"user",content:prompt}],temperature:0.4,response_format:{type:"json_object"}};
+    const send=()=>fetch(url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+SET.aiKey},body:JSON.stringify(body)});
+    let resp=await send();
+    if(!resp.ok&&resp.status===400){delete body.response_format;resp=await send()} /* 个别兼容接口不接受 response_format，去掉后重试一次 */
+    if(!resp.ok)throw new Error(resp.status===401?"Key 无效（401），请到设置页检查 API Key":resp.status===402?"账户余额不足（402），请先充值":"服务返回 "+resp.status);
     const data=await resp.json();const content=data.choices&&data.choices[0]&&data.choices[0].message?data.choices[0].message.content:"";
     const m=content.match(/\{[\s\S]*\}/);if(!m)throw new Error("返回内容无法解析");
     const parsed=JSON.parse(m[0]);aiResults=(parsed.candidates||[]).filter(c=>c&&c.title);

@@ -8,17 +8,21 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="音乐">
-<meta name="theme-color" content="#0b1026">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231b2a52'/%3E%3Cstop offset='1' stop-color='%23050714'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='url(%23g)'/%3E%3Cpath d='M38 68V30l30-6v34' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='30' cy='68' r='8' fill='white'/%3E%3Ccircle cx='60' cy='58' r='8' fill='white'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#FA2D48">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>本地音乐播放器</title>
 <style>
 /* ============ Design Tokens（SwiftUI 映射） ============ */
 :root{
-  --bg:#F2F2F7; --bg-elev:#FFFFFF; --bg-card:#FFFFFF; --bg-grouped:#F2F2F7;
+  --bg:#FFFFFF; --bg-elev:#FFFFFF; --bg-card:#FFFFFF; --bg-grouped:#F2F2F7; --group-bg:#F7F7FA;
   --label:#000000; --label2:rgba(60,60,67,.6); --label3:rgba(60,60,67,.3);
   --separator:rgba(60,60,67,.18); --fill:rgba(120,120,128,.12); --fill2:rgba(120,120,128,.2);
-  --accent:#E7334F; --accent2:#007AFF; --green:#34C759; --orange:#FF9500; --red:#FF3B30;
-  --material:rgba(249,249,249,.72); --material-thick:rgba(255,255,255,.82);
+  --accent:#FA2D48; --accent2:#007AFF; --green:#34C759; --orange:#FF9500; --red:#FF3B30;
+  --material:rgba(249,249,249,.68); --material-thick:rgba(255,255,255,.78);
   --shadow:0 8px 32px rgba(0,0,0,.14);
   --cover-shadow:0 16px 48px rgba(0,0,0,.28);
   --spring:cubic-bezier(.32,.72,0,1);
@@ -27,13 +31,13 @@
   --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
 }
 @media (prefers-color-scheme:dark){
-  :root{ --bg:#000000; --bg-elev:#1C1C1E; --bg-card:#1C1C1E; --bg-grouped:#000000;
+  :root{ --bg:#000000; --bg-elev:#1C1C1E; --bg-card:#1C1C1E; --bg-grouped:#000000; --group-bg:#1C1C1E; --accent:#FF375F;
     --label:#FFFFFF; --label2:rgba(235,235,245,.6); --label3:rgba(235,235,245,.3);
     --separator:rgba(84,84,88,.5); --fill:rgba(120,120,128,.24); --fill2:rgba(120,120,128,.32);
     --material:rgba(28,28,30,.72); --material-thick:rgba(34,34,36,.85); --shadow:0 8px 32px rgba(0,0,0,.5); }
 }
-:root[data-theme="light"]{ --bg:#F2F2F7; --bg-elev:#FFFFFF; --bg-card:#FFFFFF; --bg-grouped:#F2F2F7; --label:#000; --label2:rgba(60,60,67,.6); --label3:rgba(60,60,67,.3); --separator:rgba(60,60,67,.18); --fill:rgba(120,120,128,.12); --fill2:rgba(120,120,128,.2); --material:rgba(249,249,249,.72); --material-thick:rgba(255,255,255,.82); }
-:root[data-theme="dark"]{ --bg:#000; --bg-elev:#1C1C1E; --bg-card:#1C1C1E; --bg-grouped:#000; --label:#FFF; --label2:rgba(235,235,245,.6); --label3:rgba(235,235,245,.3); --separator:rgba(84,84,88,.5); --fill:rgba(120,120,128,.24); --fill2:rgba(120,120,128,.32); --material:rgba(28,28,30,.72); --material-thick:rgba(34,34,36,.85); }
+:root[data-theme="light"]{ --bg:#FFFFFF; --bg-elev:#FFFFFF; --bg-card:#FFFFFF; --bg-grouped:#F2F2F7; --group-bg:#F7F7FA; --accent:#FA2D48; --label:#000; --label2:rgba(60,60,67,.6); --label3:rgba(60,60,67,.3); --separator:rgba(60,60,67,.18); --fill:rgba(120,120,128,.12); --fill2:rgba(120,120,128,.2); --material:rgba(249,249,249,.72); --material-thick:rgba(255,255,255,.82); }
+:root[data-theme="dark"]{ --bg:#000; --bg-elev:#1C1C1E; --bg-card:#1C1C1E; --bg-grouped:#000; --group-bg:#1C1C1E; --accent:#FF375F; --label:#FFF; --label2:rgba(235,235,245,.6); --label3:rgba(235,235,245,.3); --separator:rgba(84,84,88,.5); --fill:rgba(120,120,128,.24); --fill2:rgba(120,120,128,.32); --material:rgba(28,28,30,.72); --material-thick:rgba(34,34,36,.85); }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0; background:var(--bg); color:var(--label);
@@ -41,13 +45,13 @@ body{margin:0; background:var(--bg); color:var(--label);
   font-size:17px; line-height:1.45; overflow:hidden;
   padding-left:var(--sal); padding-right:var(--sar);}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;transition:transform .18s var(--spring),opacity .18s}
-button:active{transform:scale(.96)}
+button:active{transform:scale(.95)}
 button:focus-visible,[tabindex]:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
 input,select,textarea{font:inherit;color:var(--label)}
 svg.ic{width:22px;height:22px;flex:none}
 svg.ic.sm{width:18px;height:18px} svg.ic.lg{width:28px;height:28px} svg.ic.xl{width:34px;height:34px}
-h1.large{font-size:34px;font-weight:700;letter-spacing:-.4px;margin:0}
-h2.sec{font-size:22px;font-weight:700;margin:24px 0 8px}
+h1.large{font-size:34px;font-weight:800;letter-spacing:-.6px;margin:0}
+h2.sec{font-size:22px;font-weight:800;letter-spacing:-.3px;margin:26px 0 10px}
 .sub{color:var(--label2);font-size:15px}
 .caption{color:var(--label2);font-size:13px}
 .hidden{display:none!important}
@@ -55,9 +59,9 @@ h2.sec{font-size:22px;font-weight:700;margin:24px 0 8px}
 /* ============ 布局 ============ */
 #app{position:fixed;inset:0;display:flex;flex-direction:column}
 main{flex:1;position:relative;overflow:hidden}
-.view{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--sat) + 8px) 16px calc(var(--mini-h) + var(--tab-h) + var(--sab) + 24px);display:none}
-.view.active{display:block;animation:viewIn .25s var(--spring)}
-@keyframes viewIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.view{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--sat) + 10px) 20px calc(var(--mini-h) + var(--tab-h) + var(--sab) + 44px);display:none;background:var(--bg)}
+.view.active{display:block;animation:viewIn .38s var(--spring)}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .view-head{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:8px 0 4px}
 .view-head .actions{display:flex;gap:2px}
 .icon-btn{width:44px;height:44px;border-radius:50%;background:var(--fill);color:var(--label)}
@@ -65,7 +69,7 @@ main{flex:1;position:relative;overflow:hidden}
 .icon-btn.active{background:var(--accent);color:#fff}
 
 /* 分段控件 */
-.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;margin:12px 0}
+.seg{display:flex;background:var(--fill);border-radius:12px;padding:2px;margin:14px 0}
 .seg button{flex:1;min-height:32px;border-radius:8px;font-size:14px;font-weight:500;color:var(--label)}
 .seg button[aria-selected="true"]{background:var(--bg-elev);box-shadow:0 1px 4px rgba(0,0,0,.18);font-weight:600}
 .chiprow{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
@@ -74,22 +78,26 @@ main{flex:1;position:relative;overflow:hidden}
 select.picker{min-height:36px;border:0;background:var(--fill);border-radius:10px;padding:0 10px;font-size:14px}
 
 /* 列表（insetGrouped） */
-.group{background:var(--bg-card);border-radius:12px;overflow:hidden;margin:8px 0}
+.group{background:var(--group-bg);border-radius:18px;overflow:hidden;margin:10px 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.view.active .group .row{animation:rowIn .45s var(--spring) both}
+.view.active .group .row:nth-child(2){animation-delay:30ms}.view.active .group .row:nth-child(3){animation-delay:60ms}.view.active .group .row:nth-child(4){animation-delay:90ms}.view.active .group .row:nth-child(5){animation-delay:120ms}.view.active .group .row:nth-child(6){animation-delay:150ms}.view.active .group .row:nth-child(7){animation-delay:180ms}.view.active .group .row:nth-child(8){animation-delay:210ms}
+@keyframes rowIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .row{display:flex;align-items:center;gap:12px;padding:8px 12px;min-height:64px;width:100%;text-align:left;border-radius:0}
 .row + .row{border-top:.5px solid var(--separator)}
 .row:active{transform:none;background:var(--fill)}
 .row .meta{flex:1;min-width:0}
-.row .t{font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t{font-size:17px;font-weight:600;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .s{font-size:14px;color:var(--label2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .dur{font-size:14px;color:var(--label2);font-variant-numeric:tabular-nums}
 .row.playing .t{color:var(--accent)}
-.thumb{width:48px;height:48px;border-radius:8px;object-fit:cover;flex:none;background:var(--fill)}
-.thumb-ph{width:48px;height:48px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff}
+.thumb{width:48px;height:48px;border-radius:6px;object-fit:cover;flex:none;background:var(--fill);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.thumb-ph{width:48px;height:48px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff}
 .thumb-ph svg{width:22px;height:22px}
 .eq-bars{display:none;align-items:flex-end;gap:2px;height:16px}
 .eq-bars i{width:3px;background:var(--accent);border-radius:2px;animation:eqb 0.9s ease-in-out infinite}
 .eq-bars i:nth-child(2){animation-delay:.25s}.eq-bars i:nth-child(3){animation-delay:.5s}
 @keyframes eqb{0%,100%{height:5px}50%{height:15px}}
+body.is-paused .eq-bars i{animation-play-state:paused;height:6px}
 .row.playing .eq-bars{display:flex}
 .mini-btn{width:40px;height:40px;min-width:40px;min-height:40px;border-radius:50%;color:var(--label2)}
 .mini-btn.fav{color:var(--accent)}
@@ -97,18 +105,18 @@ select.picker{min-height:36px;border:0;background:var(--fill);border-radius:10px
 
 /* 空状态 */
 .empty{text-align:center;padding:56px 32px;color:var(--label2)}
-.empty .art{width:96px;height:96px;margin:0 auto 16px;border-radius:24px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(145deg,#2b3f74,#070a18)}
+.empty .art{width:96px;height:96px;margin:0 auto 16px;border-radius:24px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(145deg,#ff7a91,#fa2d48)}
 .empty .art svg{width:44px;height:44px}
 .empty h3{color:var(--label);font-size:20px;margin:0 0 6px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:14px;background:var(--accent);color:#fff;font-weight:600;font-size:16px;width:100%}
-.btn.secondary{background:var(--fill);color:var(--accent)}
-.btn.blue{background:var(--accent2);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:16px;background:var(--accent);color:#fff;font-weight:700;font-size:16px;width:100%;box-shadow:0 8px 20px rgba(250,45,72,.28)}
+.btn.secondary{background:var(--fill);color:var(--accent);box-shadow:none}
+.btn.blue{background:var(--accent);color:#fff}
 .btn.danger{background:none;color:var(--red)}
 .btn:disabled{opacity:.45}
 .btnrow{display:flex;gap:10px}.btnrow .btn{flex:1}
 
 /* 搜索框 */
-.searchbar{display:flex;align-items:center;gap:8px;background:var(--fill);border-radius:12px;padding:0 12px;margin:12px 0;min-height:44px}
+.searchbar{display:flex;align-items:center;gap:8px;background:var(--fill);border-radius:14px;padding:0 14px;margin:14px 0;min-height:46px}
 .searchbar svg{color:var(--label2)}
 .searchbar input{flex:1;border:0;background:none;min-height:44px;font-size:16px}
 .searchbar input:focus{outline:none}
@@ -126,36 +134,41 @@ select.picker{min-height:36px;border:0;background:var(--fill);border-radius:10px
 .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
 .switch .tr{position:absolute;inset:0;border-radius:999px;background:var(--fill2);transition:background .2s;pointer-events:none}
 .switch .tr::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .25s var(--spring)}
-.switch input:checked + .tr{background:var(--green)}
+.switch input:checked + .tr{background:var(--accent)}
 .switch input:checked + .tr::after{transform:translateX(20px)}
 .note{font-size:13px;color:var(--label2);padding:8px 4px;line-height:1.55}
 
 /* ============ 迷你播放器 & Tab Bar ============ */
-#mini{position:relative;z-index:30;margin:0 8px 6px;border-radius:14px;background:var(--material-thick);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:pointer;transition:transform .3s var(--spring),opacity .3s}
-#mini:active{transform:scale(.985)}
-#mini .thumb,#mini .thumb-ph{width:48px;height:48px;border-radius:8px}
+#mini{position:relative;z-index:30;margin:0 12px 8px;border-radius:16px;background:var(--material-thick);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 12px 32px rgba(0,0,0,.18),0 0 0 .5px rgba(120,120,128,.18);display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:pointer;transition:transform .35s var(--spring),opacity .3s}
+#mini:active{transform:scale(.97)}
+#mini .thumb,#mini .thumb-ph{width:40px;height:40px;border-radius:8px}
 #mini .meta{flex:1;min-width:0}
 #mini .t{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mini .s{font-size:13px;color:var(--label2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #miniProgress{position:absolute;left:12px;right:12px;bottom:3px;height:3px;border-radius:2px;background:var(--fill2);overflow:hidden}
 #miniProgress i{display:block;height:100%;background:var(--label2);width:0%}
-#tabbar{position:relative;z-index:30;display:flex;background:var(--material);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-top:.5px solid var(--separator);padding-bottom:var(--sab)}
-#tabbar button{flex:1;flex-direction:column;gap:2px;min-height:var(--tab-h);font-size:10px;font-weight:500;color:var(--label2);border-radius:0;padding-top:4px}
-#tabbar button[aria-selected="true"]{color:var(--accent)}
-#tabbar button:active{transform:none;opacity:.6}
+#tabbar{position:relative;z-index:30;display:flex;background:var(--material-thick);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:.5px solid var(--separator);border-radius:999px;margin:0 14px calc(var(--sab) + 10px);padding:5px 6px;box-shadow:0 14px 36px rgba(0,0,0,.16)}
+#tabbar button{flex:1;flex-direction:column;gap:1px;min-height:52px;font-size:10px;font-weight:600;color:var(--label2);border-radius:999px;padding:5px 0 4px}
+#tabbar button[aria-selected="true"]{color:var(--accent);background:var(--fill)}
+#tabbar button[aria-selected="true"] svg{animation:tabPop .45s var(--spring)}
+@keyframes tabPop{0%{transform:scale(.82)}55%{transform:scale(1.14)}100%{transform:scale(1)}}
+#tabbar button:active{transform:scale(.94);opacity:.85}
 #tabbar svg{width:24px;height:24px}
 
 /* ============ 全屏播放页 ============ */
 #player{position:fixed;inset:0;z-index:60;transform:translateY(103%);transition:transform .52s var(--spring),visibility 0s .52s;display:flex;flex-direction:column;color:#fff;overflow:hidden;visibility:hidden}
 #player.open{transform:translateY(0);visibility:visible;transition:transform .52s var(--spring),visibility 0s}
-#playerBg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(48px) saturate(160%) brightness(.62);transform:scale(1.25);transition:background .6s}
+#playerBg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(52px) saturate(170%) brightness(.58);transform:scale(1.28);transition:opacity .6s ease,background .6s ease}
+#playerBg2{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(52px) saturate(170%) brightness(.58);transform:scale(1.28);opacity:0;transition:opacity .6s ease;pointer-events:none}
 #playerShade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.34) 55%,rgba(0,0,0,.55))}
 #playerInner{position:relative;flex:1;display:flex;flex-direction:column;padding:calc(var(--sat) + 6px) 24px calc(var(--sab) + 14px);overflow-y:auto}
 .grabber{width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.35);margin:2px auto 10px;flex:none}
 #coverWrap{flex:none;display:flex;align-items:center;justify-content:center;padding:10px 0 4px;min-height:200px}
-#coverImg{width:min(78vw,340px);aspect-ratio:1;border-radius:12px;object-fit:cover;box-shadow:var(--cover-shadow);transition:transform .55s var(--spring);cursor:pointer}
+#coverImg{width:min(80vw,350px);aspect-ratio:1;border-radius:12px;object-fit:cover;box-shadow:0 24px 60px rgba(0,0,0,.45),0 4px 16px rgba(0,0,0,.25);transition:transform .6s var(--spring),opacity .45s ease;cursor:pointer;animation:coverIn .55s var(--spring)}
+@keyframes coverIn{from{opacity:.4;transform:translateX(22px) scale(.97)}to{opacity:1;transform:none}}
+#coverImg.paused{animation:none}
 #coverImg.paused{transform:scale(.82)}
-#coverPh{width:min(78vw,340px);aspect-ratio:1;border-radius:12px;box-shadow:var(--cover-shadow);transition:transform .55s var(--spring);display:flex;align-items:center;justify-content:center;cursor:pointer}
+#coverPh{width:min(80vw,350px);aspect-ratio:1;border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.45);transition:transform .6s var(--spring);display:flex;align-items:center;justify-content:center;cursor:pointer}
 #coverPh.paused{transform:scale(.82)}
 #coverPh svg{width:84px;height:84px;color:rgba(255,255,255,.9)}
 #lyricView{flex:1;width:100%;min-height:180px;overflow-y:auto;scroll-behavior:smooth;padding:8px 2px;mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent)}
@@ -164,8 +177,8 @@ select.picker{min-height:36px;border:0;background:var(--fill);border-radius:10px
 .lyric-line:active{background:rgba(255,255,255,.12)}
 .lyric-tools{display:flex;align-items:center;gap:8px;justify-content:center;padding:6px 0}
 .lyric-tools button{background:rgba(255,255,255,.16);color:#fff;min-height:38px;padding:0 12px;border-radius:999px;font-size:13px}
-.p-title{font-size:22px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.p-artist{font-size:18px;color:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-title{font-size:22px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-artist{font-size:20px;font-weight:500;color:rgba(255,160,175,.95);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .p-titlerow{display:flex;align-items:flex-start;gap:8px;margin-top:14px}
 .p-titlerow .meta{flex:1;min-width:0}
 .p-titlerow button{color:#fff}
@@ -178,8 +191,8 @@ select.picker{min-height:36px;border:0;background:var(--fill);border-radius:10px
 #seekTimes{display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.65);font-variant-numeric:tabular-nums;margin-top:2px}
 .transport{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 0}
 .transport button{color:#fff;min-width:52px;min-height:52px}
-.transport .play{width:76px;height:76px}
-.transport .play svg{width:56px;height:56px}
+.transport .play{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.transport .play svg{width:52px;height:52px}
 .transport .on{color:var(--accent)}
 .transport .dim{color:rgba(255,255,255,.85)}
 .volrow{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.7);padding-top:8px}
@@ -236,6 +249,28 @@ input[type=range]{accent-color:var(--accent)}
 .skel{border-radius:8px;background:linear-gradient(90deg,var(--fill) 25%,var(--fill2) 50%,var(--fill) 75%);background-size:200% 100%;animation:skel 1.2s infinite}
 @keyframes skel{to{background-position:-200% 0}}
 .open-actions{display:flex;gap:2px;flex:none}
+.volrow input[type=range]{-webkit-appearance:none;appearance:none;height:5px;border-radius:3px;background:rgba(255,255,255,.28);outline:none}
+.volrow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer}
+.volrow input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#player.lyrics-mode #coverWrap{flex:1;min-height:0;padding-top:2px}
+#player.lyrics-mode #lyricView{max-height:none}
+#player.lyrics-mode .lyric-line{font-size:27px;line-height:1.45;font-weight:700;padding:10px 10px;color:rgba(255,255,255,.42)}
+#player.lyrics-mode .lyric-line.cur{font-size:31px;color:#fff}
+.recent-scroll{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.recent-scroll::-webkit-scrollbar{display:none}
+.recent-card{flex:none;width:160px;scroll-snap-align:start;background:none;text-align:left;padding:0;min-height:0;display:block}
+.recent-card:active{transform:scale(.96)}
+.recent-card img,.recent-card .rc-ph{width:160px;height:160px;border-radius:12px;object-fit:cover;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.recent-card .rc-t{font-size:15px;font-weight:600;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--label)}
+.recent-card .rc-s{font-size:13px;color:var(--label2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.album-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:8px 0}
+.album-card{background:none;text-align:left;padding:0;min-height:0;display:block}
+.album-card img,.album-card .rc-ph{width:100%;aspect-ratio:1;border-radius:12px;object-fit:cover;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 10px 28px rgba(0,0,0,.16)}
+.album-card .rc-t{font-size:15px;font-weight:600;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--label)}
+.album-card .rc-s{font-size:13px;color:var(--label2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty .art{border-radius:28px}
+.sheet{border-radius:22px 22px 0 0}
+.modal{border-radius:22px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}
 }
@@ -249,6 +284,7 @@ input[type=range]{accent-color:var(--accent)}
     <section class="view" id="view-library" aria-label="资料库">
       <div class="view-head"><h1 class="large">资料库</h1>
         <div class="actions">
+          <button class="icon-btn" id="btnGoSettings" aria-label="打开设置"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5"/></svg></button>
           <button class="icon-btn" id="btnUrlImport" aria-label="通过链接导入"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button>
           <button class="icon-btn" id="btnImport" aria-label="导入音乐"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg></button>
         </div>
@@ -329,6 +365,16 @@ input[type=range]{accent-color:var(--accent)}
         <div class="switchrow"><span>显示歌词</span><span class="switch"><input type="checkbox" id="setLyricsOn" checked><span class="tr"></span></span></div>
         <div class="switchrow"><span>打开播放页时显示歌词</span><span class="switch"><input type="checkbox" id="setLyricsFirst"><span class="tr"></span></span></div>
       </div>
+      <h2 class="sec" style="font-size:20px">均衡器</h2>
+      <div class="group">
+        <div class="switchrow"><span>开启均衡器<span class="caption" style="display:block">默认关闭时为直通播放，声音由系统原生通道输出，锁屏与切后台更稳定</span><span class="caption" id="eqStateText" style="display:block;font-weight:600;color:var(--accent)">当前状态：关闭（直通播放）</span></span><span class="switch"><input type="checkbox" id="setEqOn" value="eq"><span class="tr"></span></span></div>
+      </div>
+      <p class="note">开启均衡器后 iOS 锁屏或切后台可能中断播放：均衡器需要经过网页音频处理链，系统锁屏时会挂起该链路。需要锁屏续播时请保持均衡器关闭。开启后可在播放页点「均衡器」调节五段增益与预设。</p>
+      <h2 class="sec" style="font-size:20px">后台与锁屏播放</h2>
+      <div class="group" style="padding:16px">
+        <div style="font-weight:700;margin-bottom:6px">锁屏和切后台可以继续听，关掉网页就会停</div>
+        <p class="note" style="padding:0;line-height:1.65">这是网页应用的系统规则：页面还在时，锁屏或切到别的 App 都能继续播放，锁屏界面也能暂停、切歌和拖进度；但把这个网页标签彻底关掉，播放就会停止，任何网页播放器都一样。建议在 Safari 点「分享 → 添加到主屏幕」，像 App 一样打开使用，并保持均衡器关闭以获得最稳定的锁屏续播。</p>
+      </div>
       <h2 class="sec" style="font-size:20px">外观</h2>
       <div class="group">
         <div class="field"><label for="setTheme">深浅色</label>
@@ -347,10 +393,10 @@ input[type=range]{accent-color:var(--accent)}
       <h2 class="sec" style="font-size:20px">关于</h2>
       <div class="group" style="padding:16px">
         <div style="display:flex;gap:14px;align-items:center">
-          <svg width="60" height="60" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="icg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3f74"/><stop offset="1" stop-color="#050714"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#icg)"/><path d="M38 68V30l30-6v34" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="68" r="8" fill="white"/><circle cx="60" cy="58" r="8" fill="white"/></svg>
+          <img src="data:image/png;base64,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" width="60" height="60" alt="应用图标" style="border-radius:14px;flex:none;box-shadow:0 6px 18px rgba(250,45,72,.35)">
           <div><div style="font-weight:700">本地音乐播放器</div><div class="caption">所有音乐只保存在这台设备的浏览器中，不上传服务器。</div></div>
         </div>
-        <p class="note" style="padding:10px 0 0">添加到主屏幕：在 Safari 点「分享」→「添加到主屏幕」，即可像原生应用一样全屏离线使用（standalone）。应用图标即上方深蓝黑渐变白色音符；网页通过 favicon 与 apple-touch 标题声明提供同款图标，单文件部署时图标以内联 SVG 形式随页面提供。</p>
+        <p class="note" style="padding:10px 0 0">添加到主屏幕：在 Safari 点「分享」→「添加到主屏幕」，即可像原生应用一样全屏离线使用（standalone）。应用图标为红粉渐变白色双音符，添加到主屏幕后即显示该图标。</p>
       </div>
     </section>
   </main>
@@ -376,7 +422,7 @@ input[type=range]{accent-color:var(--accent)}
 
 <!-- 全屏播放页 -->
 <div id="player" role="dialog" aria-label="正在播放" aria-hidden="true">
-  <div id="playerBg"></div><div id="playerShade"></div>
+  <div id="playerBg"></div><div id="playerBg2"></div><div id="playerShade"></div>
   <div id="playerInner">
     <div class="grabber" id="playerGrab" role="button" aria-label="收起播放页" tabindex="0"></div>
     <div id="coverWrap">
@@ -410,6 +456,7 @@ input[type=range]{accent-color:var(--accent)}
       <button id="btnSleep"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4 6.8 6.8 0 0 0 20 13.5z"/></svg><span id="sleepLabel">定时</span></button>
       <button id="btnEQ"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 4v16M12 4v16M18 4v16"/><circle cx="6" cy="15" r="2.2" fill="var(--bg-elev)"/><circle cx="12" cy="9" r="2.2" fill="var(--bg-elev)"/><circle cx="18" cy="13" r="2.2" fill="var(--bg-elev)"/></svg>均衡器</button>
       <button id="btnQueue"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h16M4 11h16M4 16h9"/></svg>队列</button>
+      <button id="btnAirPlay"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.5 6.8 20h10.4z" fill="currentColor" stroke="none"/><path d="M8.2 12.6a5.4 5.4 0 0 1 7.6 0M5.6 10a9.4 9.4 0 0 1 12.8 0"/></svg>隔空播放</button>
     </div>
   </div>
 </div>
@@ -455,7 +502,7 @@ const ICON={
 };
 /* ================= 设置 ================= */
 const AI_PRESETS={deepseek:{url:"https://api.deepseek.com",model:"deepseek-flash"},openai:{url:"https://api.openai.com/v1",model:"gpt-4o-mini"}};
-const DEFSET={aiProvider:"deepseek",aiUrl:AI_PRESETS.deepseek.url,aiKey:"",aiModel:AI_PRESETS.deepseek.model,defMode:"order",lyricsOn:true,lyricsFirst:false,theme:"system",volume:1,speed:1,eqPreset:"flat",eqGains:[0,0,0,0,0],lyricOffsets:{},openLib:true};
+const DEFSET={eqEnabled:false,aiProvider:"deepseek",aiUrl:AI_PRESETS.deepseek.url,aiKey:"",aiModel:AI_PRESETS.deepseek.model,defMode:"order",lyricsOn:true,lyricsFirst:false,theme:"system",volume:1,speed:1,eqPreset:"flat",eqGains:[0,0,0,0,0],lyricOffsets:{},openLib:true};
 let SET={...DEFSET},savedRaw=null;
 try{const raw=localStorage.getItem("museplayer.settings");if(raw){savedRaw=JSON.parse(raw);SET={...DEFSET,...savedRaw}}}catch(e){}
 /* 迁移：原始存档里没有服务商字段（旧版本）时按其已存 URL 推断；URL / 模型为空时补 DeepSeek 默认值，不覆盖已有值 */
@@ -624,16 +671,18 @@ function renderLibrary(){
     <p style="margin-top:18px"><button class="btn" onclick="document.querySelector('#fileInput').click()">导入音乐</button></p>
     <p><button class="btn secondary" id="emptyUrl">通过链接导入</button></p></div>`;
     const b=$("#emptyUrl");if(b)b.addEventListener("click",urlImportDialog);return}
-  const rec=[...songs].filter(s=>s.lastPlayed).sort((a,b)=>b.lastPlayed-a.lastPlayed).slice(0,5);
-  recent.innerHTML=rec.length&&libSeg==="songs"?`<h2 class="sec">最近播放</h2><div class="group">${rec.map(s=>songRowHTML(s)).join("")}</div>`:"";
+  const rec=[...songs].filter(s=>s.lastPlayed).sort((a,b)=>b.lastPlayed-a.lastPlayed).slice(0,8);
+  const rcCard=s=>{const u2=coverURL(s);return `<button class="recent-card" data-recent="${s.id}">${u2?`<img src="${u2}" alt="">`:`<span class="rc-ph" style="background:${gradFor(s.title+s.artist)}">${ICON.note.replace("<svg",'<svg width="44" height="44"')}</span>`}<span class="rc-t" style="display:block">${esc(s.title)}</span><span class="rc-s" style="display:block">${esc(s.artist)}</span></button>`};
+  recent.innerHTML=rec.length&&libSeg==="songs"?`<h2 class="sec">最近播放</h2><div class="recent-scroll">${rec.map(rcCard).join("")}</div>`:"";
+  recent.querySelectorAll("[data-recent]").forEach(b=>b.addEventListener("click",()=>playFromList(b.dataset.recent,rec.map(x=>x.id))));
   if(libSeg==="songs"){const list=filteredSongs();
     wrap.innerHTML=list.length?`<h2 class="sec">全部歌曲 <span class="caption">${list.length} 首</span></h2><div class="group">${list.map(s=>songRowHTML(s)).join("")}</div>`
       :`<div class="empty"><h3>没有符合条件的歌曲</h3><p>取消「仅看收藏」或导入更多音乐。</p></div>`}
   else if(libSeg==="albums"){const map={};songs.forEach(s=>{(map[s.album]=map[s.album]||[]).push(s)});
-    wrap.innerHTML=`<div class="group">${Object.keys(map).sort((a,b)=>a.localeCompare(b,"zh")).map(al=>{const ss=map[al];return `<button class="row" data-album="${esc(al)}">${thumbHTML(ss[0])}<span class="meta"><span class="t">${esc(al)}</span><span class="s" style="display:block">${esc(ss[0].artist)} · ${ss.length} 首</span></span></button>`}).join("")}</div>`;
+    wrap.innerHTML=`<div class="album-grid">${Object.keys(map).sort((a,b)=>a.localeCompare(b,"zh")).map(al=>{const ss=map[al];const u2=coverURL(ss[0]);return `<button class="album-card" data-album="${esc(al)}">${u2?`<img src="${u2}" alt="">`:`<span class="rc-ph" style="background:${gradFor(al+ss[0].artist)}">${ICON.note.replace("<svg",'<svg width="44" height="44"')}</span>`}<span class="rc-t" style="display:block">${esc(al)}</span><span class="rc-s" style="display:block">${esc(ss[0].artist)} · ${ss.length} 首</span></button>`}).join("")}</div>`;
     wrap.querySelectorAll("[data-album]").forEach(b=>b.addEventListener("click",()=>openAlbum(b.dataset.album)))}
   else{const map={};songs.forEach(s=>{(map[s.artist]=map[s.artist]||[]).push(s)});
-    wrap.innerHTML=`<div class="group">${Object.keys(map).sort((a,b)=>a.localeCompare(b,"zh")).map(ar=>{const ss=map[ar];return `<button class="row" data-artist="${esc(ar)}">${thumbHTML(ss[0])}<span class="meta"><span class="t">${esc(ar)}</span><span class="s" style="display:block">${ss.length} 首歌曲</span></span></button>`}).join("")}</div>`;
+    wrap.innerHTML=`<div class="album-grid">${Object.keys(map).sort((a,b)=>a.localeCompare(b,"zh")).map(ar=>{const ss=map[ar];const u2=coverURL(ss[0]);return `<button class="album-card" data-artist="${esc(ar)}">${u2?`<img src="${u2}" alt="">`:`<span class="rc-ph" style="background:${gradFor(ar)}">${ICON.note.replace("<svg",'<svg width="44" height="44"')}</span>`}<span class="rc-t" style="display:block">${esc(ar)}</span><span class="rc-s" style="display:block">${ss.length} 首歌曲</span></button>`}).join("")}</div>`;
     wrap.querySelectorAll("[data-artist]").forEach(b=>b.addEventListener("click",()=>openArtist(b.dataset.artist)))}
   bindSongList(wrap);bindSongList(recent);updateStats()}
 function openAlbum(name){const ss=songs.filter(s=>s.album===name);openSheet("专辑 · "+name,`<button class="btn" id="shPlayAll" style="margin-bottom:10px">播放全部</button><div class="group" style="margin:0">${ss.map(s=>songRowHTML(s)).join("")}</div>`);
@@ -787,7 +836,7 @@ async function loadSong(id,autoplay){
   s.playCount=(s.playCount||0)+(autoplay?1:0);s.lastPlayed=Date.now();dbPut("songs",stripSong(s)).catch(()=>{});
   loadLyricsFor(s);curLyricIdx=-1;renderLyrics();
   syncNowPlaying();renderLibrary();
-  if(autoplay){ensureAudioGraph();audio.play().catch(()=>toast("点播放按钮开始播放"))}
+  if(autoplay){if(SET.eqEnabled)ensureAudioGraph();audio.play().catch(()=>toast("点播放按钮开始播放"))}
   saveResume()}
 function loadLyricsFor(s){lyricData=parseLRC(s.lyrics||"")}
 function syncNowPlaying(){const s=songById(currentId);const mini=$("#mini");
@@ -797,11 +846,17 @@ function syncNowPlaying(){const s=songById(currentId);const mini=$("#mini");
   const u=coverURL(s);$("#miniCover").innerHTML=u?`<img class="thumb" src="${u}" alt="">`:`<span class="thumb-ph" style="background:${gradFor(s.title+s.artist)}">${ICON.note.replace("<svg",'<svg width="22" height="22"')}</span>`;
   $("#pTitle").textContent=s.title;$("#pArtist").textContent=s.artist+" · "+s.album;
   const ci=$("#coverImg"),cp=$("#coverPh");
-  if(u){ci.src=u;ci.classList.remove("hidden");cp.classList.add("hidden");$("#playerBg").style.backgroundImage=`url(${u})`}
-  else{ci.classList.add("hidden");cp.classList.remove("hidden");cp.style.background=gradFor(s.title+s.artist);$("#playerBg").style.backgroundImage="";$("#playerBg").style.background=gradFor(s.title+s.artist)}
+  const bgA=$("#playerBg"),bgB=$("#playerBg2");
+  const applyBg=(el)=>{if(u){el.style.background="";el.style.backgroundImage=`url(${u})`}else{el.style.backgroundImage="";el.style.background=gradFor(s.title+s.artist)}};
+  applyBg(bgB);bgB.style.opacity="1";bgA.style.opacity="0";setTimeout(()=>{applyBg(bgA);bgA.style.opacity="1";bgB.style.opacity="0"},620);
+  if(u){ci.src=u;ci.classList.remove("hidden");cp.classList.add("hidden");ci.style.animation="none";void ci.offsetWidth;ci.style.animation=""}
+  else{ci.classList.add("hidden");cp.classList.remove("hidden");cp.style.background=gradFor(s.title+s.artist)}
+  if(lyricsShown){ci.classList.add("hidden");cp.classList.add("hidden")}
   syncFavUI();syncPlayIcons();updateMediaSession();document.title=s.title+" · "+s.artist}
 function syncFavUI(){const s=songById(currentId);const b=$("#pFav");if(!b)return;b.innerHTML=s&&s.favorite?ICON.heartFill:ICON.heart;b.style.color=s&&s.favorite?"var(--accent)":"#fff"}
 function syncPlayIcons(){const playing=!audio.paused&&!audio.ended;
+  document.body.classList.toggle("is-paused",!playing);
+  try{if("mediaSession" in navigator)navigator.mediaSession.playbackState=playing?"playing":currentId?"paused":"none"}catch(e){}
   const html=playing?ICON.pause:ICON.play;
   $("#btnPlay").innerHTML=html.replace("<svg",'<svg width="56" height="56"');
   $("#miniPlay").innerHTML=html.replace("<svg",'<svg width="30" height="30"');
@@ -812,11 +867,17 @@ function syncTransport(){$("#btnShuffle").innerHTML=ICON.shuffle;$("#btnShuffle"
   $("#btnRepeat").innerHTML=repeatMode==="one"?ICON.repeat1:ICON.repeat;$("#btnRepeat").classList.toggle("on",repeatMode!=="off");
   $("#btnRepeat").setAttribute("aria-label","循环模式："+(repeatMode==="one"?"单曲循环":repeatMode==="all"?"列表循环":"关闭"))}
 function updateMediaSession(){const s=songById(currentId);if(!("mediaSession" in navigator)||!s)return;
-  const art=[];const u=coverURL(s);if(u)art.push({src:u,sizes:"512x512"});
+  const art=[];const u=coverURL(s);if(u){[96,128,192,256,384,512].forEach(sz=>art.push({src:u,sizes:sz+"x"+sz}))}
   try{navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist,album:s.album,artwork:art})}catch(e){}
-  navigator.mediaSession.setActionHandler("play",()=>audio.play());navigator.mediaSession.setActionHandler("pause",()=>audio.pause());
-  navigator.mediaSession.setActionHandler("previoustrack",()=>prevSong());navigator.mediaSession.setActionHandler("nexttrack",()=>nextSong(true));
-  navigator.mediaSession.setActionHandler("seekto",d=>{if(d.seekTime!=null)audio.currentTime=d.seekTime})}
+  try{navigator.mediaSession.playbackState=audio.paused?"paused":"playing"}catch(e){}
+  const setH=(n,f)=>{try{navigator.mediaSession.setActionHandler(n,f)}catch(e){}};
+  setH("play",()=>{userPaused=false;playAudio()});setH("pause",()=>{userPaused=true;audio.pause()});
+  setH("previoustrack",()=>prevSong());setH("nexttrack",()=>nextSong(true));
+  setH("seekto",d=>{if(d.seekTime!=null)audio.currentTime=d.seekTime});
+  setH("seekbackward",d=>{audio.currentTime=Math.max(0,audio.currentTime-(d.seekOffset||10))});
+  setH("seekforward",d=>{if(isFinite(audio.duration))audio.currentTime=Math.min(audio.duration,audio.currentTime+(d.seekOffset||10))});
+  setH("stop",()=>{userPaused=true;audio.pause()});
+  if(audio.duration&&isFinite(audio.duration)){try{navigator.mediaSession.setPositionState({duration:audio.duration,position:Math.min(audio.currentTime||0,audio.duration),playbackRate:audio.playbackRate})}catch(e){}}}
 function nextSong(auto){if(!queue.length)return;
   if(repeatMode==="one"&&auto){audio.currentTime=0;audio.play().catch(()=>{});return}
   let n;
@@ -827,9 +888,15 @@ function nextSong(auto){if(!queue.length)return;
 function prevSong(){if(audio.currentTime>3){audio.currentTime=0;return}
   let n=qIndex-1;if(n<0)n=repeatMode==="all"?queue.length-1:0;qIndex=n;loadSong(queue[n],true)}
 function afterSongHook(){if(sleepAfterSong){sleepAfterSong=false;$("#sleepLabel").textContent="定时";setTimeout(()=>{audio.pause();toast("睡眠定时：本首播完，已暂停")},400)}}
-audio.addEventListener("ended",()=>nextSong(true));
+let userPaused=false,wasPlayingBeforeHide=false,posBeforeHide=0,lastSaveAt=0;
+audio.addEventListener("ended",()=>{try{if("mediaSession" in navigator)navigator.mediaSession.playbackState="none"}catch(e){}nextSong(true)});
 audio.addEventListener("play",()=>{syncPlayIcons();saveResume()});
 audio.addEventListener("pause",()=>{syncPlayIcons();saveResume()});
+audio.addEventListener("waiting",()=>{posBeforeHide=audio.currentTime||posBeforeHide});
+audio.addEventListener("stalled",()=>{posBeforeHide=audio.currentTime||posBeforeHide});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){wasPlayingBeforeHide=!audio.paused&&!!currentId;posBeforeHide=audio.currentTime||0;saveResume()}
+  else{if(wasPlayingBeforeHide&&!userPaused&&currentId&&audio.paused){if(posBeforeHide>0&&Math.abs((audio.currentTime||0)-posBeforeHide)>2)audio.currentTime=posBeforeHide;playAudio()}wasPlayingBeforeHide=false}});
 audio.addEventListener("error",()=>{if(currentId){toast("播放出错，已跳到下一首");setTimeout(()=>nextSong(true),600)}});
 audio.addEventListener("loadedmetadata",()=>{if(resumePos>0&&isFinite(audio.duration)){audio.currentTime=Math.min(resumePos,audio.duration-1);resumePos=0}});
 audio.addEventListener("timeupdate",()=>{
@@ -840,7 +907,7 @@ audio.addEventListener("timeupdate",()=>{
   syncLyric(c);
   if("mediaSession" in navigator&&d&&isFinite(d)){try{navigator.mediaSession.setPositionState({duration:d,position:Math.min(c,d),playbackRate:audio.playbackRate})}catch(e){}}});
 setInterval(()=>{if(currentId&&!audio.paused)saveResume()},5000);
-function saveResume(){try{localStorage.setItem("museplayer.resume",JSON.stringify({id:currentId,pos:audio.currentTime||0,queue,qIndex}))}catch(e){}}
+function saveResume(force){const now=Date.now();if(!force&&now-lastSaveAt<1500)return;lastSaveAt=now;try{localStorage.setItem("museplayer.resume",JSON.stringify({id:currentId,pos:audio.currentTime||0,queue,qIndex}))}catch(e){}}
 /* ================= 歌词同步 ================= */
 let lyricsShown=false;
 function renderLyrics(){const box=$("#lyricLines");const s=songById(currentId);
@@ -858,27 +925,36 @@ function syncLyric(t,force){if(!lyricsShown||!lyricData.lines.length)return;cons
   const box=$("#lyricLines");[...box.children].forEach((el,i)=>el.classList.toggle("cur",i===idx));
   if(idx>=0&&box.children[idx])box.children[idx].scrollIntoView({block:"center",behavior:"smooth"})}
 function setLyricsShown(v){lyricsShown=v&&SET.lyricsOn;
+  playerEl.classList.toggle("lyrics-mode",lyricsShown);
   $("#lyricView").classList.toggle("hidden",!lyricsShown);
   $("#coverImg").classList.toggle("hidden",lyricsShown||!coverURL(songById(currentId)||{}));
   $("#coverPh").classList.toggle("hidden",lyricsShown||!!coverURL(songById(currentId)||{}));
   $("#btnLyrics").classList.toggle("on",lyricsShown);
   if(lyricsShown){renderLyrics();curLyricIdx=-1;syncLyric(audio.currentTime,true)}}
 /* ================= Web Audio 均衡器 ================= */
-let actx=null,eqNodes=[],eqReady=false;
+let actx=null,eqNodes=[],eqReady=false,srcNode=null,eqWarnShown=false;
 const EQ_BANDS=[60,230,910,3600,12000];
 const EQ_PRESETS={"平直":[0,0,0,0,0],"流行":[3,1,-1,2,4],"摇滚":[5,3,-2,3,5],"古典":[4,3,1,2,3],"爵士":[3,2,1,2,4],"低音增强":[7,4,1,0,0]};
-function ensureAudioGraph(){if(eqReady)return;
+function ensureAudioGraph(){if(!SET.eqEnabled)return;if(eqReady){connectEqChain();if(actx&&actx.state==="suspended")actx.resume();return}
   try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-    actx=new AC();const src=actx.createMediaElementSource(audio);let prev=src;
+    actx=new AC();srcNode=actx.createMediaElementSource(audio);let prev=srcNode;
     eqNodes=EQ_BANDS.map((f,i)=>{const n=actx.createBiquadFilter();n.type=i===0?"lowshelf":i===EQ_BANDS.length-1?"highshelf":"peaking";n.frequency.value=f;n.Q.value=.9;n.gain.value=SET.eqGains[i]||0;prev.connect(n);prev=n;return n});
     prev.connect(actx.destination);eqReady=true}catch(e){eqReady=false}}
+function connectEqChain(){if(!eqReady||!srcNode||!actx)return;try{srcNode.disconnect();let prev=srcNode;eqNodes.forEach(n=>{try{n.disconnect()}catch(e){}prev.connect(n);prev=n});prev.connect(actx.destination);applyEQ()}catch(e){}}
+function bypassEqChain(){if(!eqReady||!srcNode||!actx)return;try{srcNode.disconnect();eqNodes.forEach(n=>{try{n.disconnect()}catch(e){}});srcNode.connect(actx.destination)}catch(e){}}
+function setEqEnabled(on,silent){SET.eqEnabled=!!on;saveSettings();const sw=$("#setEqOn");if(sw)sw.checked=SET.eqEnabled;const et=$("#eqStateText");if(et)et.textContent=SET.eqEnabled?"当前状态：已开启":"当前状态：关闭（直通播放）";
+  if(SET.eqEnabled){ensureAudioGraph();if(!eqWarnShown){eqWarnShown=true;if(!silent)toast("已开启均衡器：iOS 锁屏或切后台可能中断播放",3200)}}
+  else{bypassEqChain();if(actx&&actx.state==="suspended")actx.resume().catch(()=>{})}
+  syncEqButtons()} 
+function syncEqButtons(){const b=$("#btnEQ");if(b)b.classList.toggle("on",!!SET.eqEnabled)}
 function applyEQ(){if(!eqReady)return;eqNodes.forEach((n,i)=>{try{n.gain.setTargetAtTime(SET.eqGains[i]||0,actx.currentTime,.05)}catch(e){}})}
 function openEQ(){const presetName=SET.eqPreset;
-  openSheet("均衡器",`${eqReady?"":'<p class="note">提示：均衡器将在首次播放时接入音频链路；若浏览器不支持 Web Audio，将自动降级为直通播放，不影响其他功能。</p>'}
+  openSheet("均衡器",`<div class="group" style="margin:0 0 10px"><div class="switchrow"><span>开启均衡器<span class="caption" style="display:block">关闭时为直通播放，锁屏续播更稳定</span></span><span class="switch"><input type="checkbox" id="eqSheetOn" ${SET.eqEnabled?"checked":""}><span class="tr"></span></span></div></div><p class="note">开启均衡器后 iOS 锁屏或切后台可能中断播放。</p>${SET.eqEnabled?"":'<p class="note">当前为直通播放。打开上方开关后才能调节下面的预设与增益。</p>'}
   <div class="chiprow">${Object.keys(EQ_PRESETS).map(k=>`<button class="chip" data-preset="${k}" aria-pressed="${(k==="平直"&&presetName==="flat")||k===presetName}">${k}</button>`).join("")}<button class="chip" data-preset="自定义" aria-pressed="${presetName==="custom"}">自定义</button></div>
   ${EQ_BANDS.map((f,i)=>`<div class="eqrow"><span style="width:52px;font-size:13px;color:var(--label2)">${f>=1000?(f/1000)+"k":f} Hz</span><input type="range" min="-12" max="12" step="0.5" value="${SET.eqGains[i]||0}" data-eq="${i}" style="flex:1"><output id="eqOut${i}">${(SET.eqGains[i]||0).toFixed(1)} dB</output></div>`).join("")}`);
-  $$("#sheetBody [data-preset]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.preset;if(k==="自定义"){SET.eqPreset="custom"}else{SET.eqPreset=k==="平直"?"flat":k;SET.eqGains=[...EQ_PRESETS[k]]}saveSettings();applyEQ();openEQ()}));
-  $$("#sheetBody [data-eq]").forEach(r=>r.addEventListener("input",()=>{const i=+r.dataset.eq;SET.eqGains[i]=parseFloat(r.value);SET.eqPreset="custom";$("#eqOut"+i).textContent=SET.eqGains[i].toFixed(1)+" dB";saveSettings();applyEQ()}))}
+  const eso=$("#eqSheetOn");if(eso)eso.addEventListener("change",()=>{setEqEnabled(eso.checked);openEQ()});
+  $$("#sheetBody [data-preset]").forEach(b=>b.addEventListener("click",()=>{if(!SET.eqEnabled){toast("请先开启均衡器");return}const k=b.dataset.preset;if(k==="自定义"){SET.eqPreset="custom"}else{SET.eqPreset=k==="平直"?"flat":k;SET.eqGains=[...EQ_PRESETS[k]]}saveSettings();applyEQ();openEQ()}));
+  $$("#sheetBody [data-eq]").forEach(r=>r.addEventListener("input",()=>{if(!SET.eqEnabled){toast("请先开启均衡器");return}const i=+r.dataset.eq;SET.eqGains[i]=parseFloat(r.value);SET.eqPreset="custom";$("#eqOut"+i).textContent=SET.eqGains[i].toFixed(1)+" dB";saveSettings();applyEQ()}))}
 /* ================= 睡眠定时 / 倍速 / 队列 ================= */
 function openSleep(){openSheet("睡眠定时",`<div class="group" style="margin:0">
   ${[5,10,15,30,45,60].map(m=>`<button class="row" data-sleep="${m}"><span class="meta"><span class="t">${m} 分钟后停止</span></span></button>`).join("")}
@@ -909,8 +985,8 @@ $("#playerGrab").addEventListener("click",closePlayer);
 $("#playerGrab").addEventListener("keydown",e=>{if(e.key==="Enter")closePlayer()});
 $("#miniPlay").addEventListener("click",e=>{e.stopPropagation();togglePlay()});
 $("#miniNext").addEventListener("click",e=>{e.stopPropagation();nextSong(false)});
-function togglePlay(){ensureAudioGraph();if(actx&&actx.state==="suspended")actx.resume();
-  if(audio.paused)audio.play().catch(()=>toast("无法播放该文件"));else audio.pause()}
+function togglePlay(){if(audio.paused){userPaused=false;playAudio()}else{userPaused=true;audio.pause()}}
+function playAudio(){if(SET.eqEnabled){ensureAudioGraph();if(actx&&actx.state==="suspended")actx.resume()}audio.play().catch(()=>toast("无法播放该文件"))}
 $("#btnPlay").addEventListener("click",togglePlay);
 $("#btnPrev").addEventListener("click",()=>prevSong());
 $("#btnNext").addEventListener("click",()=>nextSong(false));
@@ -928,6 +1004,9 @@ $("#btnSleep").addEventListener("click",openSleep);
 $("#btnSpeed").addEventListener("click",openSpeed);
 $("#btnEQ").addEventListener("click",openEQ);
 $("#btnQueue").addEventListener("click",openQueue);
+$("#btnAirPlay").addEventListener("click",()=>toast("隔空播放请用系统控制中心：从屏幕顶部下滑，点音乐控件右上角的隔空播放图标选择设备",3600));
+$("#btnGoSettings").addEventListener("click",()=>switchTab("settings"));
+[["#coverImg"],["#coverPh"]].forEach(([sel])=>{const el=$(sel);let lpTimer=null;el.addEventListener("pointerdown",()=>{lpTimer=setTimeout(()=>{if(lyricsShown)setLyricsShown(false)},550)});["pointerup","pointerleave","pointercancel"].forEach(ev=>el.addEventListener(ev,()=>clearTimeout(lpTimer)))});
 $("#vol").addEventListener("input",e=>{audio.volume=parseFloat(e.target.value);SET.volume=audio.volume;saveSettings()});
 /* 进度拖动 */
 (function(){const seek=$("#seek");let dragging=false;
@@ -1010,6 +1089,7 @@ function bindSettings(){
   $("#btnTestAi").addEventListener("click",testAiConnection);
   $("#btnBalance").addEventListener("click",queryAiBalance);
   const ol2=$("#setOpenLib");if(ol2)ol2.addEventListener("change",e=>{SET.openLib=e.target.checked;saveSettings();toast(SET.openLib?"开放音源库匹配已开启":"开放音源库匹配已关闭")});
+  const eqSw=$("#setEqOn");if(eqSw){eqSw.checked=!!SET.eqEnabled;const et=$("#eqStateText");if(et)et.textContent=SET.eqEnabled?"当前状态：已开启":"当前状态：关闭（直通播放）";eqSw.addEventListener("change",()=>{setEqEnabled(eqSw.checked);if(SET.eqEnabled)toast("已开启均衡器：iOS 锁屏或切后台可能中断播放",3200);else toast("均衡器已关闭，已恢复直通播放")})}
   $("#setDefMode").addEventListener("change",e=>{SET.defMode=e.target.value;saveSettings();applyDefMode();syncTransport();toast("默认播放模式已保存")});
   $("#setLyricsOn").addEventListener("change",e=>{SET.lyricsOn=e.target.checked;saveSettings();if(!SET.lyricsOn)setLyricsShown(false);renderLyrics()});
   $("#setLyricsFirst").addEventListener("change",e=>{SET.lyricsFirst=e.target.checked;saveSettings()});
@@ -1363,7 +1443,7 @@ $("#btnAiSearch").addEventListener("click",async()=>{
   try{playlists=(await dbAll("playlists"))||[]}catch(e){playlists=[]}
   audio.volume=SET.volume;$("#vol").value=SET.volume;
   audio.playbackRate=SET.speed;$("#speedLabel").textContent=SET.speed+"x";
-  applyDefMode();syncTransport();bindSettings();
+  applyDefMode();syncTransport();bindSettings();syncEqButtons();document.body.classList.add("is-paused");
   renderLibrary();renderPlaylists();renderSearch();renderAiWarn();updateStats();
   switchTab("library");
   /* 续播恢复 */

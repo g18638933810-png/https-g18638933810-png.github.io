@@ -26,7 +26,7 @@
   --shadow:0 8px 32px rgba(0,0,0,.14);
   --cover-shadow:0 16px 48px rgba(0,0,0,.28);
   --spring:cubic-bezier(.32,.72,0,1);
-  --tab-h:49px; --mini-h:64px;
+  --tab-h:62px; --mini-h:68px;
   --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
   --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
 }
@@ -40,6 +40,7 @@
 :root[data-theme="dark"]{ --bg:#000; --bg-elev:#1C1C1E; --bg-card:#1C1C1E; --bg-grouped:#000; --group-bg:#1C1C1E; --accent:#FF375F; --label:#FFF; --label2:rgba(235,235,245,.6); --label3:rgba(235,235,245,.3); --separator:rgba(84,84,88,.5); --fill:rgba(120,120,128,.24); --fill2:rgba(120,120,128,.32); --material:rgba(28,28,30,.72); --material-thick:rgba(34,34,36,.85); }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html,body{height:100%}
+html{background:var(--bg)}
 body{margin:0; background:var(--bg); color:var(--label);
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;
   font-size:17px; line-height:1.45; overflow:hidden;
@@ -57,9 +58,10 @@ h2.sec{font-size:22px;font-weight:800;letter-spacing:-.3px;margin:26px 0 10px}
 .hidden{display:none!important}
 
 /* ============ 布局 ============ */
-#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#app{position:fixed;inset:0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);padding-top:var(--sat)}
 main{flex:1;position:relative;overflow:hidden}
-.view{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--sat) + 10px) 20px calc(var(--mini-h) + var(--tab-h) + var(--sab) + 44px);display:none;background:var(--bg)}
+.view{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 20px calc(var(--tab-h) + var(--sab) + 20px);display:none;background:var(--bg)}
+#app:has(#mini:not(.hidden)) .view{padding-bottom:calc(var(--tab-h) + var(--mini-h) + var(--sab) + 20px)}
 .view.active{display:block;animation:viewIn .28s var(--spring)}
 @keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .view-head{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:8px 0 4px}
@@ -154,7 +156,7 @@ body.is-paused .eq-bars i{animation:none;height:5px}
 #mini .s{font-size:13px;color:var(--label2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #miniProgress{position:absolute;left:12px;right:12px;bottom:3px;height:3px;border-radius:2px;background:var(--fill2);overflow:hidden}
 #miniProgress i{display:block;height:100%;background:var(--label2);width:0%}
-#tabbar{position:relative;z-index:30;display:flex;background:var(--material-thick);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:.5px solid var(--glass-edge);border-radius:999px;margin:0 14px calc(var(--sab) + 10px);padding:5px 6px;box-shadow:0 14px 36px rgba(0,0,0,.16)}
+#tabbar{position:relative;z-index:30;display:flex;background:var(--material-thick);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:.5px solid var(--glass-edge);border-radius:999px;margin:0 14px calc(var(--sab) + 8px);padding:5px 6px;box-shadow:0 14px 36px rgba(0,0,0,.16)}
 #tabbar button{flex:1;flex-direction:column;gap:1px;min-height:52px;font-size:10px;font-weight:600;color:var(--label2);border-radius:999px;padding:5px 0 4px}
 #tabbar button{position:relative;z-index:1}
 #tabbar button[aria-selected="true"]{color:var(--accent)}
@@ -374,7 +376,7 @@ h2.sec{margin:24px 0 10px}
 .modal-wrap.show .modal .stack>*:nth-child(3){animation-delay:90ms}
 .modal-wrap.show .modal .stack>*:nth-child(4){animation-delay:135ms}
 /* 大标题随滚动连续收缩为居中小标题（--shrink 0→1 由 JS 跟随滚动位置写入） */
-.view-head{position:sticky;top:calc(-1*(var(--sat) + 10px));margin:calc(-1*(var(--sat) + 10px)) -20px 0;padding:calc(var(--sat) + 18px) 20px 6px;z-index:6}
+.view-head{position:sticky;top:-12px;margin:-12px -20px 0;padding:12px 20px 6px;z-index:6}
 .view-head::before{content:"";position:absolute;inset:0;background:var(--material);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border-bottom:.5px solid var(--separator);opacity:var(--shrink,0);transition:opacity .2s;pointer-events:none}
 .view-head>*{position:relative;z-index:1}
 .view-head h1.large{transform-origin:center;will-change:transform}

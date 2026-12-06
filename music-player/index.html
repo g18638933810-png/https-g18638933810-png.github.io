@@ -137,6 +137,7 @@ body.is-paused .eq-bars i{animation-play-state:paused;height:6px}
 .switch input:checked + .tr{background:var(--accent)}
 .switch input:checked + .tr::after{transform:translateX(20px)}
 .note{font-size:13px;color:var(--label2);padding:8px 4px;line-height:1.55}
+.linklike{background:none;border:0;color:var(--accent);font:inherit;font-weight:600;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 
 /* ============ 迷你播放器 & Tab Bar ============ */
 #mini{position:relative;z-index:30;margin:0 12px 8px;border-radius:16px;background:var(--material-thick);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 12px 32px rgba(0,0,0,.18),0 0 0 .5px rgba(120,120,128,.18);display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:pointer;transition:transform .35s var(--spring),opacity .3s}
@@ -271,6 +272,64 @@ input[type=range]{accent-color:var(--accent)}
 .empty .art{border-radius:28px}
 .sheet{border-radius:22px 22px 0 0}
 .modal{border-radius:22px}
+/* ============ 液态玻璃统一参数 & Apple Music 播放页（对齐真机歌词页） ============ */
+:root{--glass-hi:rgba(255,255,255,.55);--glass-edge:rgba(255,255,255,.4)}
+@media (prefers-color-scheme:dark){:root{--glass-hi:rgba(255,255,255,.16);--glass-edge:rgba(255,255,255,.14)}}
+:root[data-theme="dark"]{--glass-hi:rgba(255,255,255,.16);--glass-edge:rgba(255,255,255,.14)}
+:root[data-theme="light"]{--glass-hi:rgba(255,255,255,.55);--glass-edge:rgba(255,255,255,.4)}
+#mini{box-shadow:inset 0 1px 0 var(--glass-hi),0 12px 32px rgba(0,0,0,.18),0 0 0 .5px var(--glass-edge)}
+#tabbar{box-shadow:inset 0 1px 0 var(--glass-hi),0 14px 36px rgba(0,0,0,.16)}
+.modal,#toast{box-shadow:inset 0 1px 0 var(--glass-hi),var(--shadow)}
+.grabber{width:84px;height:5px;background:rgba(255,255,255,.38)}
+/* 歌词模式头部行：小封面 + 歌名/歌手 + 星标 + 更多 */
+#pHead{display:none;align-items:center;gap:12px;padding:8px 0 0;flex:none}
+#player.lyrics-mode #pHead{display:flex}
+#pHead .meta{flex:1;min-width:0}
+#pHeadTitle{display:block;font-size:17px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pHeadArtist{display:block;font-size:15px;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-head-thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.35);flex:none}
+#pHead button{color:#fff}
+#pHeadFav svg{width:26px;height:26px}
+#player.lyrics-mode .p-titlerow{display:none}
+.p-artist{color:rgba(255,255,255,.55)}
+/* 进度 / 控制 / 音量：半透明白语言 */
+#seekFill{background:rgba(255,255,255,.8)}
+#seekTimes{font-size:13px;color:rgba(255,255,255,.6);margin-top:4px}
+.transport{justify-content:space-around;padding-top:12px}
+.transport button{min-width:56px;min-height:56px}
+.transport>button>svg{width:42px;height:42px}
+.transport .play{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;width:auto;height:auto;border-radius:0}
+.transport .play svg{width:60px;height:60px}
+.volrow input[type=range]{background:rgba(255,255,255,.25)}
+.volrow input[type=range]::-webkit-slider-thumb{width:15px;height:15px}
+.volrow input[type=range]::-moz-range-thumb{width:15px;height:15px}
+/* 底部三钮：歌词（激活=浅色玻璃圆钮） / AirPlay / 队列（随机徽标） */
+.p-actions{display:flex;justify-content:space-between;align-items:center;padding:16px 12px 0}
+.p-actions>button{position:relative;width:48px;height:48px;min-width:48px;min-height:48px;border-radius:50%;color:rgba(255,255,255,.8);flex-direction:row;font-size:0;gap:0}
+.p-actions>button svg{width:25px;height:25px}
+.p-actions>button:active{transform:scale(.92)}
+#btnLyrics.on{background:rgba(255,255,255,.88);color:#232838;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 18px rgba(0,0,0,.25)}
+#btnLyrics svg .q{fill:rgba(24,28,44,.5)}
+#btnLyrics.on svg .q{fill:rgba(255,255,255,.85)}
+#queueBadge{position:absolute;top:-3px;right:-3px;width:21px;height:21px;border-radius:50%;background:rgba(255,255,255,.3);-webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5);display:none;align-items:center;justify-content:center;color:#fff}
+#queueBadge svg{width:12px;height:12px}
+/* 歌词：大字 + 按距离景深模糊，当前行停在约 40% 高度 */
+#coverWrap{position:relative}
+#player.lyrics-mode #coverWrap{flex-direction:column;align-items:stretch;justify-content:flex-start}
+#lyricView{position:relative;scroll-behavior:auto}
+#player.lyrics-mode #lyricLines{padding:20vh 0 30vh}
+#player.lyrics-mode .lyric-line{font-size:clamp(27px,8.4vw,36px);line-height:1.38;font-weight:800;padding:15px 4px;color:#fff;filter:blur(3.2px);opacity:.3;transition:filter .45s ease,opacity .45s ease}
+#player.lyrics-mode .lyric-line[data-d="1"]{filter:blur(1.1px);opacity:.55}
+#player.lyrics-mode .lyric-line[data-d="2"]{filter:blur(2.1px);opacity:.42}
+#player.lyrics-mode .lyric-line[data-d="3"]{filter:blur(3.2px);opacity:.3}
+#player.lyrics-mode .lyric-line.cur{filter:blur(0);opacity:1;font-size:clamp(27px,8.4vw,36px)}
+/* 歌词区右侧玻璃圆钮 + 玻璃工具面板 */
+#lyrFab{display:none;position:absolute;right:2px;bottom:14px;width:46px;height:46px;min-width:46px;min-height:46px;border-radius:50%;color:#fff;background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 22px rgba(0,0,0,.28);z-index:3}
+#player.lyrics-mode #lyrFab{display:inline-flex}
+#lyricTools{position:absolute;right:2px;bottom:70px;z-index:3;display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:999px;background:rgba(30,32,44,.42);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 26px rgba(0,0,0,.3)}
+#lyricTools.hidden{display:none}
+#player:not(.lyrics-mode) #lyricTools{display:none}
+#lyricTools button{background:rgba(255,255,255,.16);color:#fff;min-height:36px;padding:0 12px;border-radius:999px;font-size:13px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}
 }
@@ -320,22 +379,23 @@ input[type=range]{accent-color:var(--accent)}
       <div class="searchbar"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
         <input id="searchInput" type="search" placeholder="歌曲、歌手或专辑" autocomplete="off"></div>
       <div id="searchResults"></div>
+      <div id="searchOnline">
+        <div id="onlineHint"></div>
+        <div id="aiStatus" class="note" aria-live="polite"></div>
+        <div id="aiResults"></div>
+      </div>
+      <h2 class="sec">更多找歌方式</h2>
+      <div class="group">
+        <div class="field"><label for="aiDesc">用一句话描述想听的歌（AI 找歌，需 AI Key）</label><textarea id="aiDesc" placeholder="例如：适合夜里开车的舒缓爵士，女声，有钢琴"></textarea></div>
+        <div class="field"><label for="aiDirect">音频直链导入（你有权使用的链接）</label><input id="aiDirect" type="url" placeholder="https://example.com/song.mp3" inputmode="url"></div>
+      </div>
+      <div class="btnrow" style="margin-top:10px">
+        <button class="btn blue" id="btnAiDesc">AI 找歌</button>
+        <button class="btn secondary" id="btnDirectImport">导入直链</button>
+      </div>
+      <p class="note">联网找歌会查 Openverse 与 Internet Archive 两个开放音源库（公共领域 / Creative Commons），结果带许可证与来源页，试听和导入都走真实直链；设置里填了 AI Key 时，还会让 AI 先整理候选再逐首去开放库匹配，匹配不到的会灰显标注，不会编造链接。音频仅从开放库、官方开放接口或你提供的直链导入，导入前会再次确认来源与授权。</p>
     </section>
 
-    <!-- AI 搜歌 -->
-    <section class="view" id="view-ai" aria-label="AI 搜歌">
-      <div class="view-head"><h1 class="large">AI 搜歌</h1></div>
-      <p class="sub" style="margin:4px 0 0">用一句话描述想听的歌，或输入歌名与歌手。开启「开放音源库匹配」后，会自动去 Openverse 与 Internet Archive 两个开放库里找真实可下载的音频（公共领域 / Creative Commons），带许可证与来源页，试听和导入都走真实直链。没填 AI Key 时，输入关键词也能直接搜开放库；填了 Key 时，AI 先整理候选，再逐首去开放库匹配，匹配不到的会灰显标注，不会编造链接。音频仅从开放库、官方开放接口或你提供的直链导入，导入前会再次确认来源与授权。</p>
-      <div id="aiKeyWarn"></div>
-      <div class="group">
-        <div class="field"><label for="aiDesc">描述你想听的歌</label><textarea id="aiDesc" placeholder="例如：适合夜里开车的舒缓爵士，女声，有钢琴"></textarea></div>
-        <div class="field"><label for="aiKeyword">或：歌名 / 歌手关键词</label><input id="aiKeyword" type="text" placeholder="例如：Gymnopédie No.1 Erik Satie"></div>
-        <div class="field"><label for="aiDirect">或：音频直链（你有权使用的链接）</label><input id="aiDirect" type="url" placeholder="https://example.com/song.mp3" inputmode="url"></div>
-      </div>
-      <button class="btn blue" id="btnAiSearch">搜寻候选歌曲</button>
-      <div id="aiStatus" class="note"></div>
-      <div id="aiResults"></div>
-    </section>
 
     <!-- 设置 -->
     <section class="view" id="view-settings" aria-label="设置">
@@ -415,7 +475,6 @@ input[type=range]{accent-color:var(--accent)}
     <button data-tab="library" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M9 16.5V8l8-1.8V15"/><circle cx="6.8" cy="16.5" r="2.2"/><circle cx="14.8" cy="15" r="2.2"/></svg>资料库</button>
     <button data-tab="playlists" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h11M4 11h11M4 16h6"/><path d="M17.5 13.5v6m0 0 3-1.6m-3 1.6a2 2 0 1 1-1.4-1.9"/></svg>歌单</button>
     <button data-tab="search" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>搜索</button>
-    <button data-tab="ai" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 13.6 9 19 10.4l-5.4 1.5L12 17.5l-1.6-5.6L5 10.4 10.4 9z"/><path d="M18.6 15.8l.8 2.4 2.4.8-2.4.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8z"/></svg>AI 搜歌</button>
     <button data-tab="settings" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.14-1.4l2-1.55-2-3.46-2.36.95a7 7 0 0 0-2.42-1.4L13.7 2.6h-3.4l-.38 2.54a7 7 0 0 0-2.42 1.4l-2.36-.95-2 3.46 2 1.55a7 7 0 0 0 0 2.8l-2 1.55 2 3.46 2.36-.95a7 7 0 0 0 2.42 1.4l.38 2.54h3.4l.38-2.54a7 7 0 0 0 2.42-1.4l2.36.95 2-3.46-2-1.55c.1-.45.14-.92.14-1.4z"/></svg>设置</button>
   </nav>
 </div>
@@ -425,38 +484,47 @@ input[type=range]{accent-color:var(--accent)}
   <div id="playerBg"></div><div id="playerBg2"></div><div id="playerShade"></div>
   <div id="playerInner">
     <div class="grabber" id="playerGrab" role="button" aria-label="收起播放页" tabindex="0"></div>
+    <div id="pHead">
+      <span id="pHeadCover"></span>
+      <span class="meta"><span id="pHeadTitle">—</span><span id="pHeadArtist">—</span></span>
+      <button id="pHeadFav" aria-label="收藏"></button>
+      <button id="pHeadMore" aria-label="更多操作"><svg class="ic lg" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+    </div>
     <div id="coverWrap">
       <img id="coverImg" class="hidden" alt="专辑封面">
       <div id="coverPh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg></div>
       <div id="lyricView" class="hidden">
         <div id="lyricLines"></div>
-        <div class="lyric-tools">
-          <button id="lyrMinus" aria-label="歌词提前">− 0.5s</button>
-          <span id="lyrOffsetLabel" style="font-size:13px;color:rgba(255,255,255,.8)">偏移 0.0s</span>
-          <button id="lyrPlus" aria-label="歌词延后">+ 0.5s</button>
-          <button id="lyrPaste">粘贴歌词</button>
-        </div>
+      </div>
+      <button id="lyrFab" aria-label="歌词工具"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button>
+      <div class="lyric-tools hidden" id="lyricTools">
+        <button id="lyrMinus" aria-label="歌词提前">− 0.5s</button>
+        <span id="lyrOffsetLabel" style="font-size:13px;color:rgba(255,255,255,.8)">偏移 0.0s</span>
+        <button id="lyrPlus" aria-label="歌词延后">+ 0.5s</button>
+        <button id="lyrPaste">粘贴歌词</button>
       </div>
     </div>
     <div class="p-titlerow"><div class="meta"><div class="p-title" id="pTitle">—</div><div class="p-artist" id="pArtist">—</div></div>
-      <button id="pFav" aria-label="收藏"></button></div>
+      <button id="pFav" aria-label="收藏"></button><button id="pMore2" aria-label="更多操作"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
     <div id="seekWrap"><div id="seek" role="slider" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="seekTrack"><div id="seekFill"></div></div></div>
       <div id="seekTimes"><span id="tCur">0:00</span><span id="tLeft">-0:00</span></div></div>
     <div class="transport">
-      <button id="btnShuffle" aria-label="随机播放"></button>
       <button id="btnPrev" aria-label="上一首"><svg class="ic xl" viewBox="0 0 24 24" fill="currentColor"><path d="M18 5.5v13L9.5 12z"/><rect x="5" y="5" width="2.4" height="14" rx="1.2"/></svg></button>
       <button id="btnPlay" class="play" aria-label="播放或暂停"></button>
       <button id="btnNext" aria-label="下一首"><svg class="ic xl" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5.5v13L14.5 12z"/><rect x="16.5" y="5" width="2.4" height="14" rx="1.2"/></svg></button>
-      <button id="btnRepeat" aria-label="循环模式"></button>
     </div>
     <div class="volrow"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l5 4V6l-5 4z" fill="currentColor" stroke="none"/><path d="M15.5 9.5a4 4 0 0 1 0 5"/></svg><input type="range" id="vol" min="0" max="1" step="0.01" value="1" aria-label="音量"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l5 4V6l-5 4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></div>
     <div class="p-actions">
-      <button id="btnLyrics"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 5h14M5 10h14M5 15h9"/></svg>歌词</button>
-      <button id="btnSpeed"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 13l4-4"/><path d="M4.5 18a9 9 0 1 1 15 0"/></svg><span id="speedLabel">1.0x</span></button>
-      <button id="btnSleep"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4 6.8 6.8 0 0 0 20 13.5z"/></svg><span id="sleepLabel">定时</span></button>
-      <button id="btnEQ"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 4v16M12 4v16M18 4v16"/><circle cx="6" cy="15" r="2.2" fill="var(--bg-elev)"/><circle cx="12" cy="9" r="2.2" fill="var(--bg-elev)"/><circle cx="18" cy="13" r="2.2" fill="var(--bg-elev)"/></svg>均衡器</button>
-      <button id="btnQueue"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h16M4 11h16M4 16h9"/></svg>队列</button>
-      <button id="btnAirPlay"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.5 6.8 20h10.4z" fill="currentColor" stroke="none"/><path d="M8.2 12.6a5.4 5.4 0 0 1 7.6 0M5.6 10a9.4 9.4 0 0 1 12.8 0"/></svg>隔空播放</button>
+      <button id="btnLyrics" aria-label="歌词"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2C6.6 3.2 2.2 7 2.2 11.6c0 2.6 1.4 4.9 3.6 6.4-.2 1.2-.7 2.3-1.5 3.3 0 0 2.8.1 4.7-1.1.9.2 1.9.4 3 .4 5.4 0 9.8-3.8 9.8-8.4S17.4 3.2 12 3.2z"/><path class="q" d="M7.4 8.1c-1 .8-1.6 1.8-1.6 3 0 1.1.8 2 1.9 2 1 0 1.8-.8 1.8-1.8 0-1-.7-1.7-1.6-1.8.2-.6.7-1.1 1.2-1.4zM13.4 8.1c-1 .8-1.6 1.8-1.6 3 0 1.1.8 2 1.9 2 1 0 1.8-.8 1.8-1.8 0-1-.7-1.7-1.6-1.8.2-.6.7-1.1 1.2-1.4z"/></svg></button>
+      <button id="btnAirPlay" aria-label="隔空播放"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.5 6.8 20h10.4z" fill="currentColor" stroke="none"/><path d="M8.2 12.6a5.4 5.4 0 0 1 7.6 0M5.6 10a9.4 9.4 0 0 1 12.8 0"/></svg></button>
+      <button id="btnQueue" aria-label="播放队列"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.4" fill="currentColor" stroke="none"/></svg><span id="queueBadge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l10 10h4m0 0-3-3m3 3-3 3M3 17h4l2.5-2.5M13.5 9.5 17 6h4m0 0-3-3m3 3-3 3"/></svg></span></button>
+    </div>
+    <div class="hidden" aria-hidden="true">
+      <button id="btnShuffle" aria-label="随机播放"></button>
+      <button id="btnRepeat" aria-label="循环模式"></button>
+      <button id="btnSpeed" aria-label="播放速度"><span id="speedLabel">1.0x</span></button>
+      <button id="btnSleep" aria-label="睡眠定时"><span id="sleepLabel">定时</span></button>
+      <button id="btnEQ" aria-label="均衡器"></button>
     </div>
   </div>
 </div>
@@ -489,6 +557,8 @@ const ICON={
   pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4.2" height="15" rx="1.6"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.6"/></svg>',
   heart:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.3 4.8 13a4.9 4.9 0 0 1 0-6.9 5 5 0 0 1 7.2 0l0 0a5 5 0 0 1 7.2 0 4.9 4.9 0 0 1 0 6.9z"/></svg>',
   heartFill:'<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.3 4.8 13a4.9 4.9 0 0 1 0-6.9 5 5 0 0 1 7.2 0 5 5 0 0 1 7.2 0 4.9 4.9 0 0 1 0 6.9z"/></svg>',
+  star:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.8l2.5 5.2 5.7.7-4.2 4 1.1 5.6L12 16.6l-5.1 2.7L8 13.7 3.8 9.7l5.7-.7z"/></svg>',
+  starFill:'<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.8l2.5 5.2 5.7.7-4.2 4 1.1 5.6L12 16.6l-5.1 2.7L8 13.7 3.8 9.7l5.7-.7z"/></svg>',
   dots:'<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
   shuffle:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l10 10h4m0 0-3-3m3 3-3 3M3 17h4l2.5-2.5M13.5 9.5 17 6h4m0 0-3-3m3 3-3 3"/></svg>',
   repeat:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1A4.5 4.5 0 0 1 7.5 7H21M7 21.5 3 17.5l4-4"/><path d="M21 11.5v1A4.5 4.5 0 0 1 16.5 17H3"/></svg>',
@@ -764,12 +834,26 @@ function renderPlDetail(p){const detail=$("#plDetail");const ss=p.songIds.map(so
   detail.querySelectorAll("[data-down]").forEach(b=>b.addEventListener("click",async e=>{e.stopPropagation();const i=+b.dataset.down;if(i<p.songIds.length-1){[p.songIds[i+1],p.songIds[i]]=[p.songIds[i],p.songIds[i+1]];await dbPut("playlists",p);renderPlaylists()}}));
   detail.querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",async e=>{e.stopPropagation();p.songIds.splice(+b.dataset.rm,1);await dbPut("playlists",p);renderPlaylists();toast("已移除")}));
   bindSongList(detail)}
-/* ================= 搜索 ================= */
-function renderSearch(){const q=$("#searchInput").value.trim().toLowerCase();const wrap=$("#searchResults");
-  if(!q){wrap.innerHTML=songs.length?`<p class="note">输入关键词，在本地资料库中搜索标题、歌手与专辑。</p>`:`<div class="empty"><h3>资料库是空的</h3><p>先去资料库导入音乐，再回来搜索。</p></div>`;return}
-  const list=songs.filter(s=>(s.title+" "+s.artist+" "+s.album).toLowerCase().includes(q));
-  wrap.innerHTML=list.length?`<h2 class="sec">${list.length} 条结果</h2><div class="group">${list.map(s=>songRowHTML(s)).join("")}</div>`:`<div class="empty"><h3>没有找到</h3><p>换个关键词试试，或去「AI 搜歌」找新歌。</p></div>`;
-  bindSongList(wrap)}
+/* ================= 搜索（本地优先 → 联网兜底） ================= */
+let onlineSeq=0,onlineForQuery="";
+function localMatches(q){return songs.filter(s=>(s.title+" "+s.artist+" "+s.album).toLowerCase().includes(q))}
+function clearOnline(){onlineSeq++;onlineForQuery="";openResults=[];unmatchedAi=[];aiResults=[];openSearchErrors={};const st=$("#aiStatus");if(st)st.textContent="";const r=$("#aiResults");if(r)r.innerHTML="";stopAllPreview()}
+function renderSearch(auto){
+  const qRaw=$("#searchInput").value.trim(),q=qRaw.toLowerCase(),wrap=$("#searchResults");
+  if(q!==onlineForQuery)clearOnline();
+  renderAiWarn();
+  if(!q){wrap.innerHTML=songs.length?`<p class="note">输入关键词，先在本地资料库里找标题、歌手与专辑；本地没有时会自动联网去开放音源库找歌（填了 AI Key 时还会让 AI 一起找）。</p>`:`<div class="empty"><h3>资料库是空的</h3><p>直接输入歌名或歌手，联网去开放音源库找歌导入；也可以先去资料库导入本地音乐文件。</p></div>`;return}
+  const list=localMatches(q);
+  if(list.length){
+    wrap.innerHTML=`<h2 class="sec">资料库 <span class="caption">${list.length} 首</span></h2><div class="group">${list.map(s=>songRowHTML(s)).join("")}</div>`+(onlineForQuery===q?"":`<button class="btn secondary" id="btnMoreOnline" style="margin-top:14px">联网查找更多</button>`);
+    bindSongList(wrap);
+    const b=$("#btnMoreOnline");if(b)b.addEventListener("click",()=>startOnlineSearch({query:qRaw}));
+    return}
+  wrap.innerHTML="";
+  if(onlineForQuery===q)return;
+  if(auto){startOnlineSearch({query:qRaw});return}
+  $("#aiResults").innerHTML=`<div class="empty"><h3>本地没有找到</h3><p>资料库里没有「${esc(qRaw)}」，可以联网去开放音源库找找看。</p></div><button class="btn blue" id="btnGoOnline">联网查找</button>`;
+  $("#btnGoOnline").addEventListener("click",()=>startOnlineSearch({query:qRaw}))}
 </script>
 <script>
 /* ================= 导入 ================= */
@@ -845,6 +929,8 @@ function syncNowPlaying(){const s=songById(currentId);const mini=$("#mini");
   $("#miniTitle").textContent=s.title;$("#miniArtist").textContent=s.artist;
   const u=coverURL(s);$("#miniCover").innerHTML=u?`<img class="thumb" src="${u}" alt="">`:`<span class="thumb-ph" style="background:${gradFor(s.title+s.artist)}">${ICON.note.replace("<svg",'<svg width="22" height="22"')}</span>`;
   $("#pTitle").textContent=s.title;$("#pArtist").textContent=s.artist+" · "+s.album;
+  $("#pHeadTitle").textContent=s.title;$("#pHeadArtist").textContent=s.artist;
+  $("#pHeadCover").innerHTML=u?`<img class="p-head-thumb" src="${u}" alt="">`:`<span class="p-head-thumb" style="background:${gradFor(s.title+s.artist)}">${ICON.note.replace("<svg",'<svg width="26" height="26"')}</span>`;
   const ci=$("#coverImg"),cp=$("#coverPh");
   const bgA=$("#playerBg"),bgB=$("#playerBg2");
   const applyBg=(el)=>{if(u){el.style.background="";el.style.backgroundImage=`url(${u})`}else{el.style.backgroundImage="";el.style.background=gradFor(s.title+s.artist)}};
@@ -853,7 +939,8 @@ function syncNowPlaying(){const s=songById(currentId);const mini=$("#mini");
   else{ci.classList.add("hidden");cp.classList.remove("hidden");cp.style.background=gradFor(s.title+s.artist)}
   if(lyricsShown){ci.classList.add("hidden");cp.classList.add("hidden")}
   syncFavUI();syncPlayIcons();updateMediaSession();document.title=s.title+" · "+s.artist}
-function syncFavUI(){const s=songById(currentId);const b=$("#pFav");if(!b)return;b.innerHTML=s&&s.favorite?ICON.heartFill:ICON.heart;b.style.color=s&&s.favorite?"var(--accent)":"#fff"}
+function syncFavUI(){const s=songById(currentId);const b=$("#pFav");if(b){b.innerHTML=s&&s.favorite?ICON.heartFill:ICON.heart;b.style.color=s&&s.favorite?"var(--accent)":"#fff"}
+  const hb=$("#pHeadFav");if(hb)hb.innerHTML=s&&s.favorite?ICON.starFill:ICON.star}
 function syncPlayIcons(){const playing=!audio.paused&&!audio.ended;
   document.body.classList.toggle("is-paused",!playing);
   try{if("mediaSession" in navigator)navigator.mediaSession.playbackState=playing?"playing":currentId?"paused":"none"}catch(e){}
@@ -865,7 +952,8 @@ function syncPlayIcons(){const playing=!audio.paused&&!audio.ended;
   if(currentId)$$(`[data-play="${currentId}"]`).forEach(r=>r.classList.add("playing"))}
 function syncTransport(){$("#btnShuffle").innerHTML=ICON.shuffle;$("#btnShuffle").classList.toggle("on",shuffleOn);
   $("#btnRepeat").innerHTML=repeatMode==="one"?ICON.repeat1:ICON.repeat;$("#btnRepeat").classList.toggle("on",repeatMode!=="off");
-  $("#btnRepeat").setAttribute("aria-label","循环模式："+(repeatMode==="one"?"单曲循环":repeatMode==="all"?"列表循环":"关闭"))}
+  $("#btnRepeat").setAttribute("aria-label","循环模式："+(repeatMode==="one"?"单曲循环":repeatMode==="all"?"列表循环":"关闭"));
+  const qb=$("#queueBadge");if(qb)qb.style.display=shuffleOn?"flex":"none"}
 function updateMediaSession(){const s=songById(currentId);if(!("mediaSession" in navigator)||!s)return;
   const art=[];const u=coverURL(s);if(u){[96,128,192,256,384,512].forEach(sz=>art.push({src:u,sizes:sz+"x"+sz}))}
   try{navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist,album:s.album,artwork:art})}catch(e){}
@@ -922,14 +1010,15 @@ async function bumpOffset(d){const s=songById(currentId);if(!s)return;SET.lyricO
 function syncLyric(t,force){if(!lyricsShown||!lyricData.lines.length)return;const off=effOffset();
   let idx=-1;for(let i=0;i<lyricData.lines.length;i++){if(t>=lyricData.lines[i].time+off)idx=i;else break}
   if(idx===curLyricIdx&&!force)return;curLyricIdx=idx;
-  const box=$("#lyricLines");[...box.children].forEach((el,i)=>el.classList.toggle("cur",i===idx));
-  if(idx>=0&&box.children[idx])box.children[idx].scrollIntoView({block:"center",behavior:"smooth"})}
+  const box=$("#lyricLines");[...box.children].forEach((el,i)=>{el.classList.toggle("cur",i===idx);el.dataset.d=idx<0?"3":String(Math.min(3,Math.abs(i-idx)))});
+  if(idx>=0&&box.children[idx]){const view=$("#lyricView");const el=box.children[idx];view.scrollTo({top:Math.max(0,el.offsetTop-view.clientHeight*0.4),behavior:"smooth"})}}
 function setLyricsShown(v){lyricsShown=v&&SET.lyricsOn;
   playerEl.classList.toggle("lyrics-mode",lyricsShown);
   $("#lyricView").classList.toggle("hidden",!lyricsShown);
   $("#coverImg").classList.toggle("hidden",lyricsShown||!coverURL(songById(currentId)||{}));
   $("#coverPh").classList.toggle("hidden",lyricsShown||!!coverURL(songById(currentId)||{}));
   $("#btnLyrics").classList.toggle("on",lyricsShown);
+  if(!lyricsShown)$("#lyricTools").classList.add("hidden");
   if(lyricsShown){renderLyrics();curLyricIdx=-1;syncLyric(audio.currentTime,true)}}
 /* ================= Web Audio 均衡器 ================= */
 let actx=null,eqNodes=[],eqReady=false,srcNode=null,eqWarnShown=false;
@@ -1005,6 +1094,25 @@ $("#btnSpeed").addEventListener("click",openSpeed);
 $("#btnEQ").addEventListener("click",openEQ);
 $("#btnQueue").addEventListener("click",openQueue);
 $("#btnAirPlay").addEventListener("click",()=>toast("隔空播放请用系统控制中心：从屏幕顶部下滑，点音乐控件右上角的隔空播放图标选择设备",3600));
+/* 歌词模式头部：星标收藏 + 更多菜单（随机/循环/倍速/定时/均衡器收纳于此，功能不丢） */
+$("#pHeadFav").innerHTML=ICON.star;
+$("#pHeadFav").addEventListener("click",async()=>{if(currentId)await toggleFav(currentId)});
+$("#pHeadMore").addEventListener("click",openMoreSheet);
+$("#pMore2").addEventListener("click",openMoreSheet);
+$("#lyrFab").addEventListener("click",()=>$("#lyricTools").classList.toggle("hidden"));
+function openMoreSheet(){const rep=repeatMode==="one"?"单曲循环":repeatMode==="all"?"列表循环":"关闭";
+  openSheet("更多操作",`<div class="group" style="margin:0">
+  <button class="row" id="mmShuffle"><span class="meta"><span class="t">随机播放</span><span class="s" style="display:block">${shuffleOn?"已开启":"已关闭"}</span></span>${shuffleOn?ICON.check:""}</button>
+  <button class="row" id="mmRepeat"><span class="meta"><span class="t">循环模式</span><span class="s" style="display:block">${rep}</span></span></button>
+  <button class="row" id="mmSpeed"><span class="meta"><span class="t">播放速度</span><span class="s" style="display:block">当前 ${SET.speed}x</span></span></button>
+  <button class="row" id="mmSleep"><span class="meta"><span class="t">睡眠定时</span><span class="s" style="display:block">设定后到时自动停止播放</span></span></button>
+  <button class="row" id="mmEQ"><span class="meta"><span class="t">均衡器</span><span class="s" style="display:block">${SET.eqEnabled?"已开启":"已关闭（直通播放）"}</span></span></button>
+  </div>`);
+  $("#mmShuffle").addEventListener("click",()=>{$("#btnShuffle").click();openMoreSheet()});
+  $("#mmRepeat").addEventListener("click",()=>{$("#btnRepeat").click();openMoreSheet()});
+  $("#mmSpeed").addEventListener("click",()=>openSpeed());
+  $("#mmSleep").addEventListener("click",()=>openSleep());
+  $("#mmEQ").addEventListener("click",()=>openEQ())}
 $("#btnGoSettings").addEventListener("click",()=>switchTab("settings"));
 [["#coverImg"],["#coverPh"]].forEach(([sel])=>{const el=$(sel);let lpTimer=null;el.addEventListener("pointerdown",()=>{lpTimer=setTimeout(()=>{if(lyricsShown)setLyricsShown(false)},550)});["pointerup","pointerleave","pointercancel"].forEach(ev=>el.addEventListener(ev,()=>clearTimeout(lpTimer)))});
 $("#vol").addEventListener("input",e=>{audio.volume=parseFloat(e.target.value);SET.volume=audio.volume;saveSettings()});
@@ -1025,12 +1133,13 @@ $("#vol").addEventListener("input",e=>{audio.volume=parseFloat(e.target.value);S
 /* ================= Tab 切换 ================= */
 function switchTab(name){$$("#tabbar button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===name?"true":"false"));
   $$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
-  if(name==="settings")updateStats();if(name==="ai")renderAiWarn()}
+  if(name==="settings")updateStats();if(name==="search")renderAiWarn()}
 $$("#tabbar button").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
 $$("#libSeg button").forEach(b=>b.addEventListener("click",()=>{libSeg=b.dataset.seg;$$("#libSeg button").forEach(x=>x.setAttribute("aria-selected",x===b?"true":"false"));renderLibrary()}));
 $("#favFilter").addEventListener("click",e=>{const b=e.currentTarget;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")==="true"?"false":"true");renderLibrary()});
 $("#sortSel").addEventListener("change",renderLibrary);
-$("#searchInput").addEventListener("input",renderSearch);
+let searchDebounce=null;
+$("#searchInput").addEventListener("input",()=>{clearTimeout(searchDebounce);searchDebounce=setTimeout(()=>renderSearch(true),300)});
 /* ================= 导入入口 ================= */
 $("#btnImport").addEventListener("click",()=>$("#fileInput").click());
 $("#btnUrlImport").addEventListener("click",urlImportDialog);
@@ -1054,7 +1163,7 @@ async function testAiConnection(){
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+SET.aiKey},
       body:JSON.stringify({model:SET.aiModel,messages:[{role:"user",content:"ping"}],max_tokens:1,temperature:0})});
     if(resp.ok){const data=await resp.json().catch(()=>({}));
-      aiStatus("连接成功，服务返回模型："+(data.model||SET.aiModel)+"。可以去「AI 搜歌」使用了。","var(--green)");return}
+      aiStatus("连接成功，服务返回模型："+(data.model||SET.aiModel)+"。可以在「搜索」页联网找歌了。","var(--green)");return}
     if(resp.status===401)aiStatus("连接失败：API Key 无效或未授权（401），请检查 Key 是否粘贴完整、有没有多余空格。","var(--red)");
     else if(resp.status===402)aiStatus("连接失败：账户余额不足（402），请先到服务商平台充值后再试。","var(--red)");
     else if(resp.status===429)aiStatus("连接失败：请求过于频繁或额度受限（429），请稍后再试。","var(--red)");
@@ -1125,13 +1234,14 @@ async function clearAll(){const r=await confirmBox("清除全部音乐","确定�
   songs=[];playlists=[];queue=[];currentId=null;openPlId=null;
   try{localStorage.removeItem("museplayer.resume")}catch(e){}
   $("#mini").classList.add("hidden");renderLibrary();renderPlaylists();renderSearch();updateStats();toast("已清除全部本地音乐")}
-/* ================= AI 搜歌 ================= */
+/* ================= 联网找歌（开放音源库 + AI） ================= */
 function aiConfigured(){return SET.aiUrl&&SET.aiKey&&SET.aiModel}
-function renderAiWarn(){const w=$("#aiKeyWarn");
-  const pname=SET.aiProvider==="deepseek"?"DeepSeek":SET.aiProvider==="openai"?"OpenAI":"自定义服务";
+function renderAiWarn(){const w=$("#onlineHint");if(!w)return;
+  const q=$("#searchInput")?$("#searchInput").value.trim():"";
+  if(aiConfigured()||(!q&&!openResults.length&&!unmatchedAi.length)){w.innerHTML="";return}
   const openOn=SET.openLib!==false;
-  w.innerHTML=aiConfigured()?`<p class="note" style="color:var(--green)">AI 服务已配置（${pname} · ${esc(SET.aiModel)}）${openOn?"，开放音源库匹配已开启，AI 候选会自动去 Openverse / Internet Archive 找真实直链。":"，开放音源库匹配已关闭，仅显示 AI 候选。"} </p>`
-   :`<div class="group" style="padding:14px 16px"><b>${openOn?"开放音源库可直接搜索":"尚未配置 AI 服务"}</b><p class="note" style="padding:6px 0 8px">${openOn?"不用填 AI Key 也能搜：在上方输入歌名 / 歌手 / 关键词，点「搜寻候选歌曲」会直接查 Openverse 与 Internet Archive 两个开放库。想要自然语言理解与候选整理，再去设置页粘贴 DeepSeek API Key 启用 AI 模式。":"去设置页粘贴 DeepSeek API Key 启用自然语言搜歌，或开启「开放音源库匹配」后直接搜开放库；也可以在上方粘贴你有权使用的音频直链导入。"}</p><button class="btn secondary" id="goSetAi">去设置页粘贴 DeepSeek Key</button></div>`;
+  w.innerHTML=openOn?`<p class="note" style="padding:2px 4px 0">小提示：开放音源库免 Key 可直接搜；填了 AI Key 还能用 AI 找歌（自然语言描述、候选整理与匹配）。<button class="linklike" id="goSetAi">去设置页粘贴 DeepSeek Key</button></p>`
+   :`<p class="note" style="padding:2px 4px 0">开放音源库已在设置中关闭；填了 AI Key 也能用 AI 找歌。<button class="linklike" id="goSetAi">去设置页</button></p>`;
   const b=$("#goSetAi");if(b)b.addEventListener("click",()=>switchTab("settings"))}
 function aiCoverHTML(c){const init=esc((c.title||"?").trim().charAt(0)||"乐");return `<span class="ai-cover" style="background:${gradFor((c.title||"")+(c.artist||""))}">${init}</span>`}
 let aiResults=[];
@@ -1267,7 +1377,7 @@ function renderOpenResults(){
   if(!hasOpen&&!hasUnmatched){wrap.innerHTML="";return}
   let html="";
   if(hasOpen){
-    html+=`<h2 class="sec">开放音源库结果 <span class="caption">${openResults.length} 首 · Openverse / Internet Archive</span></h2><div class="group">`+openResults.map((c,i)=>`
+    html+=`<h2 class="sec">在线结果 <span class="caption">${openResults.length} 首 · Openverse / Internet Archive</span></h2><div class="group">`+openResults.map((c,i)=>`
   <div class="row">${openThumbHTML(c)}<span class="meta"><span class="t">${esc(c.title)}<span class="lic-tag ${licIsCC0(c.license)?"cc0":""}">${esc(c.license||"来源待确认")}</span></span>
   <span class="s" style="display:block">${esc(c.artist||"未知创作者")}${c.duration?" · "+fmtT(c.duration):""}${c.filetype?" · "+esc(c.filetype.toUpperCase()):""}</span>
   <span class="open-meta" style="display:block">来源：${esc(c.sourceName||c.sourceLib||"开放库")}${c.sourcePage?` · <a class="open-src-link" href="${esc(c.sourcePage)}" target="_blank" rel="noopener">来源页</a>`:""}</span></span>
@@ -1334,11 +1444,10 @@ async function importOpen(i){const c=openResults[i];if(!c)return;
 /* 并行查两个开放库，谁先回先渲染 */
 async function searchOpenLibsParallel(query,onDone){
   openSearchErrors={};
-  const tasks=[];
-  const ovP=searchOpenverse(query).then(list=>{openResults=dedupeOpen([...openResults,...list]);renderOpenResults();return list}).catch(e=>{openSearchErrors.openverse=e.message||"请求失败";renderOpenResults();return[]});
-  const iaP=searchArchive(query).then(list=>{openResults=dedupeOpen([...openResults,...list]);renderOpenResults();return list}).catch(e=>{openSearchErrors.archive=e.message||"请求失败";renderOpenResults();return[]});
-  tasks.push(ovP,iaP);
-  const all=await Promise.all(tasks);
+  const seq=onlineSeq;
+  const ovP=searchOpenverse(query).then(list=>{if(seq===onlineSeq){openResults=dedupeOpen([...openResults,...list]);renderOpenResults()}return list}).catch(e=>{if(seq===onlineSeq){openSearchErrors.openverse=e.message||"请求失败";renderOpenResults()}return[]});
+  const iaP=searchArchive(query).then(list=>{if(seq===onlineSeq){openResults=dedupeOpen([...openResults,...list]);renderOpenResults()}return list}).catch(e=>{if(seq===onlineSeq){openSearchErrors.archive=e.message||"请求失败";renderOpenResults()}return[]});
+  const all=await Promise.all([ovP,iaP]);
   if(onDone)onDone(all);
   return openResults;
 }
@@ -1368,71 +1477,93 @@ async function matchCandidateInOpenLibs(candidate){
   return null;
 }
 function showOpenSkeleton(){
-  $("#aiResults").innerHTML=`<h2 class="sec">开放音源库结果</h2><div class="group">${[1,2,3].map(()=>`<div class="skel-row"><span class="skel" style="width:52px;height:52px"></span><span style="flex:1"><span class="skel" style="display:block;height:16px;width:62%;margin-bottom:8px"></span><span class="skel" style="display:block;height:13px;width:42%"></span></span></div>`).join("")}</div><p class="note"><span class="spinner"></span>正在查询 Openverse 与 Internet Archive…</p>`;
+  $("#aiResults").innerHTML=`<h2 class="sec">在线结果</h2><div class="group">${[1,2,3].map(()=>`<div class="skel-row"><span class="skel" style="width:52px;height:52px"></span><span style="flex:1"><span class="skel" style="display:block;height:16px;width:62%;margin-bottom:8px"></span><span class="skel" style="display:block;height:13px;width:42%"></span></span></div>`).join("")}</div><p class="note"><span class="spinner"></span>正在查询 Openverse 与 Internet Archive…</p>`;
 }
-$("#btnAiSearch").addEventListener("click",async()=>{
-  const desc=$("#aiDesc").value.trim(),kw=$("#aiKeyword").value.trim(),direct=$("#aiDirect").value.trim();
-  const status=$("#aiStatus");
-  if(direct){try{const s=await importFromURL(direct,"direct");status.textContent=s?"直链已导入到资料库。":"直链导入失败，请检查链接。"}catch(e){status.textContent="直链导入失败："+(e.message||"网络错误")}return}
-  if(!desc&&!kw){status.textContent="请先填写想听的描述、关键词，或粘贴音频直链。";return}
-  const openOn=SET.openLib!==false;
-  const query=(kw||desc).trim();
-  stopAllPreview();
-  /* 路径 A：开放库开启 + 非 AI 自然语言场景（无 Key，或只有关键词）→ 直接查开放库 */
-  const useAiFirst=openOn&&aiConfigured()&&desc&&desc.length>=4&&kw!==desc;
-  // 判定：填了描述且已配置 AI，且描述不是简单歌名（较长）时走 AI 候选→匹配；其余走关键词直查开放库
-  const aiFirst=openOn&&aiConfigured()&&!!desc&&!kw;
-  const aiOnly=!openOn&&aiConfigured();
-  if(openOn&&!aiFirst){
-    openResults=[];unmatchedAi=[];aiResults=[];openSearchErrors={};
-    showOpenSkeleton();
-    status.innerHTML='<span class="spinner"></span>正在开放音源库中搜索「'+esc(query)+'」…';
-    $("#btnAiSearch").disabled=true;
-    try{
-      await searchOpenLibsParallel(query);
-      if(openResults.length)status.textContent="在开放音源库找到 "+openResults.length+" 首可导入的歌曲。点试听可预览，点 + 导入到资料库，许可证会一并保存。";
-      else{
-        const errBits=[];if(openSearchErrors.openverse)errBits.push("Openverse "+openSearchErrors.openverse);if(openSearchErrors.archive)errBits.push("Internet Archive "+openSearchErrors.archive);
-        status.textContent="开放库里没有找到「"+query+"」"+(errBits.length?"（"+errBits.join("；")+"）":"")+"。开放库以古典、独立、电子、老录音为主，商业流行歌通常不在其中；换个关键词（如作曲家英文名、曲名英文）再试试。";
-        if(!openResults.length&&!unmatchedAi.length)$("#aiResults").innerHTML=`<div class="empty"><h3>开放库暂无结果</h3><p>开放音源库以古典、独立、电子与老录音为主，商业流行歌通常不在其中。试试英文曲名、作曲家名，或更具体的关键词。</p></div>`+(errBits.length?`<p class="note" style="color:var(--orange)">${esc(errBits.join("；"))}</p>`:"");
-      }
-    }finally{$("#btnAiSearch").disabled=false}
-    return;
-  }
-  if(!openOn&&!aiConfigured()){status.textContent="未配置 AI 服务且开放音源库已关闭：请到设置页粘贴 DeepSeek API Key，或开启「开放音源库匹配」后直接搜开放库，也可以在上方粘贴音频直链导入。";renderAiWarn();return}
-  if(!aiConfigured()){status.textContent="未配置 AI 服务：请到设置页粘贴 DeepSeek API Key（Base URL 与模型已预填），或开启开放音源库匹配后用关键词直查。";renderAiWarn();return}
-  /* 路径 B：AI 先产候选 */
-  status.textContent="正在请求你的 AI 服务整理候选…";$("#btnAiSearch").disabled=true;
-  openResults=[];unmatchedAi=[];aiResults=[];
+/* ---------- 统一联网搜索：开放库直查 / AI 候选 / 两者并行 ---------- */
+let aiParNote="";
+function setOnlineButtons(disabled){["#btnAiDesc","#btnDirectImport","#btnMoreOnline","#btnGoOnline"].forEach(sel=>{const b=$(sel);if(b)b.disabled=disabled})}
+async function fetchAiCandidates(desc,kw){
   const prompt="你是音乐检索助手。根据用户需求，列出最多 8 首可能符合的歌曲。只能推荐满足以下来源之一的作品：公共领域、Creative Commons 授权、官方开放接口可免费下载、或广为人知的免费合法曲库（如 Wikimedia Commons、Free Music Archive、musopen）。对每首歌尽量给出可直接下载的音频文件直链 url（没有把握时留空字符串），并标注来源 source 与授权 license。只返回 JSON，不要任何解释文字，格式：{\"candidates\":[{\"title\":\"\",\"artist\":\"\",\"album\":\"\",\"source\":\"\",\"license\":\"\",\"url\":\"\",\"reason\":\"\"}]}\n用户需求："+(desc||"")+"\n关键词："+(kw||"");
-  try{const url=chatCompletionsURL(SET.aiUrl);
-    const body={model:SET.aiModel,messages:[{role:"user",content:prompt}],temperature:0.4,response_format:{type:"json_object"}};
-    const send=()=>fetch(url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+SET.aiKey},body:JSON.stringify(body)});
-    let resp=await send();
-    if(!resp.ok&&resp.status===400){delete body.response_format;resp=await send()}
-    if(!resp.ok)throw new Error(resp.status===401?"Key 无效（401），请到设置页检查 API Key":resp.status===402?"账户余额不足（402），请先充值":"服务返回 "+resp.status);
-    const data=await resp.json();const content=data.choices&&data.choices[0]&&data.choices[0].message?data.choices[0].message.content:"";
-    const m=content.match(/\{[\s\S]*\}/);if(!m)throw new Error("返回内容无法解析");
-    const parsed=JSON.parse(m[0]);aiResults=(parsed.candidates||[]).filter(c=>c&&c.title);
-    if(!aiResults.length){status.textContent="AI 没有返回候选，换个描述试试。";renderAiResults();return}
-    if(!openOn){
-      status.textContent="找到 "+aiResults.length+" 条候选。带直链的结果可试听；导入前请再次确认授权。";
-      renderAiResults();return;
-    }
-    /* AI 候选逐首去开放库匹配 */
-    status.innerHTML='<span class="spinner"></span>AI 已给出 '+aiResults.length+' 首候选，正在逐首去开放音源库匹配真实直链…';
-    showOpenSkeleton();
-    for(const cand of aiResults){
-      const hit=await matchCandidateInOpenLibs(cand);
-      if(hit){if(!openResults.some(r=>r.url===hit.url))openResults.push(hit)}
-      else unmatchedAi.push(cand);
-      renderOpenResults();
-    }
-    status.textContent="匹配完成："+openResults.length+" 首在开放库找到真实直链可导入，"+unmatchedAi.length+" 首开放库暂无此曲（已灰显，未编造链接）。";
-    if(!openResults.length&&!unmatchedAi.length)renderOpenResults();
+  const url=chatCompletionsURL(SET.aiUrl);
+  const body={model:SET.aiModel,messages:[{role:"user",content:prompt}],temperature:0.4,response_format:{type:"json_object"}};
+  const send=()=>fetch(url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+SET.aiKey},body:JSON.stringify(body)});
+  let resp=await send();
+  if(!resp.ok&&resp.status===400){delete body.response_format;resp=await send()}
+  if(!resp.ok)throw new Error(resp.status===401?"Key 无效（401），请到设置页检查 API Key":resp.status===402?"账户余额不足（402），请先充值":"服务返回 "+resp.status);
+  const data=await resp.json();const content=data.choices&&data.choices[0]&&data.choices[0].message?data.choices[0].message.content:"";
+  const m=content.match(/\{[\s\S]*\}/);if(!m)throw new Error("返回内容无法解析");
+  const parsed=JSON.parse(m[0]);return (parsed.candidates||[]).filter(c=>c&&c.title);
+}
+function finishOnlineStatus(query){
+  const status=$("#aiStatus");
+  if(openResults.length){status.textContent="在线找到 "+openResults.length+" 首可导入的歌曲"+(unmatchedAi.length?"，另有 "+unmatchedAi.length+" 首 AI 候选开放库暂无":"")+"。点试听可预览，点 + 导入到资料库，许可证会一并保存。"+(aiParNote?"（AI 候选："+aiParNote+"）":"")}
+  else if(unmatchedAi.length){status.textContent="开放库里没有找到可导入的直链；下方是 AI 候选（开放库暂无此曲，未生成任何链接）。"+(aiParNote?"（AI 候选："+aiParNote+"）":"")}
+  else{
+    const errBits=[];if(openSearchErrors.openverse)errBits.push("Openverse "+openSearchErrors.openverse);if(openSearchErrors.archive)errBits.push("Internet Archive "+openSearchErrors.archive);
+    status.textContent="联网也没有找到「"+query+"」"+(errBits.length?"（"+errBits.join("；")+"）":"")+(aiParNote?"（AI 候选："+aiParNote+"）":"")+"。开放库以古典、独立、电子、老录音为主，商业流行歌通常不在其中；换个关键词（如作曲家英文名、曲名英文）再试试。";
+    $("#aiResults").innerHTML=`<div class="empty"><h3>联网也没找到</h3><p>开放音源库以古典、独立、电子与老录音为主，商业流行歌通常不在其中。试试英文曲名、作曲家名，或更具体的关键词。</p></div>`+(errBits.length?`<p class="note" style="color:var(--orange)">${esc(errBits.join("；"))}</p>`:"");
   }
-  catch(e){status.textContent="AI 请求失败："+(e.message||"网络错误")+"。请检查设置页的 Base URL、Key 与模型名，或改用关键词直接搜开放库。"}
-  finally{$("#btnAiSearch").disabled=false}});
+}
+async function startOnlineSearch(opts){
+  const query=((opts&&opts.query)||"").trim(),desc=((opts&&opts.desc)||"").trim();
+  const status=$("#aiStatus");if(!status)return;
+  if(!query&&!desc)return;
+  const openOn=SET.openLib!==false;
+  const seq=++onlineSeq;onlineForQuery=desc?("\u0001"+desc):query.toLowerCase();aiParNote="";
+  stopAllPreview();
+  openResults=[];unmatchedAi=[];aiResults=[];openSearchErrors={};
+  renderAiWarn();setOnlineButtons(true);
+  const hasLocal=query?localMatches(query.toLowerCase()).length>0:false;
+  try{
+    /* 描述找歌：AI 先产候选，再逐首去开放库匹配（原 AI 页路径 B） */
+    if(desc){
+      if(!aiConfigured()){status.textContent="AI 找歌需要先配置 AI 服务：去设置页粘贴 DeepSeek API Key（Base URL 与模型已预填）。也可以直接在上方搜索框输入歌名 / 歌手关键词查开放库。";renderAiWarn();return}
+      status.innerHTML='<span class="spinner"></span>AI 正在找歌…';
+      let cands;try{cands=await fetchAiCandidates(desc,"")}catch(e){status.textContent="AI 请求失败："+(e.message||"网络错误")+"。请检查设置页的 Base URL、Key 与模型名，或改用关键词直接搜开放库。";return}
+      if(seq!==onlineSeq)return;
+      aiResults=cands;
+      if(!cands.length){status.textContent="AI 没有返回候选，换个描述试试。";renderAiResults();return}
+      if(!openOn){status.textContent="找到 "+cands.length+" 条候选。带直链的结果可试听；导入前请再次确认授权。";renderAiResults();return}
+      status.innerHTML='<span class="spinner"></span>AI 已给出 '+cands.length+' 首候选，正在逐首去开放音源库匹配真实直链…';
+      showOpenSkeleton();
+      for(const cand of cands){if(seq!==onlineSeq)return;const hit=await matchCandidateInOpenLibs(cand);if(seq!==onlineSeq)return;if(hit){if(!openResults.some(r=>r.url===hit.url))openResults.push(hit)}else unmatchedAi.push(cand);renderOpenResults()}
+      status.textContent="匹配完成："+openResults.length+" 首在开放库找到真实直链可导入，"+unmatchedAi.length+" 首开放库暂无此曲（已灰显，未编造链接）。";
+      return;
+    }
+    if(!openOn&&!aiConfigured()){status.textContent="联网找歌暂不可用：开放音源库已在设置中关闭，且未配置 AI 服务。去设置页开启「开放音源库匹配」，或粘贴 DeepSeek API Key 后再试。";renderAiWarn();return}
+    /* 开放库 + AI 并行：直查两库的同时让 AI 产候选并逐首匹配，结果合并 */
+    if(openOn&&aiConfigured()){
+      showOpenSkeleton();
+      status.innerHTML='<span class="spinner"></span>'+(hasLocal?"正在联网查找更多…":"本地没有找到，正在联网查找…")+"开放音乐库与 AI 正在同时找歌";
+      const openP=searchOpenLibsParallel(query);
+      const aiP=(async()=>{let cands=[];try{cands=await fetchAiCandidates("",query)}catch(e){aiParNote="生成失败（"+(e.message||"网络错误")+"）";return}
+        for(const cand of cands){if(seq!==onlineSeq)return;const hit=await matchCandidateInOpenLibs(cand);if(seq!==onlineSeq)return;if(hit){if(!openResults.some(r=>r.url===hit.url)){openResults.push(hit);renderOpenResults()}}else if(!unmatchedAi.some(u=>u.title===cand.title&&u.artist===cand.artist)){unmatchedAi.push(cand);renderOpenResults()}}})();
+      await Promise.all([openP,aiP]);
+      if(seq!==onlineSeq)return;
+      finishOnlineStatus(query);
+      return;
+    }
+    /* 仅开放库直查（原 AI 页路径 A） */
+    if(openOn){
+      showOpenSkeleton();
+      status.innerHTML='<span class="spinner"></span>'+(hasLocal?"正在联网查找更多…":"本地没有找到，正在联网查找…")+"正在查开放音乐库（Openverse / Internet Archive）";
+      await searchOpenLibsParallel(query);
+      if(seq!==onlineSeq)return;
+      finishOnlineStatus(query);
+      return;
+    }
+    /* 仅 AI 候选（开放库关闭时） */
+    status.innerHTML='<span class="spinner"></span>AI 正在找歌…';
+    let cands;try{cands=await fetchAiCandidates("",query)}catch(e){status.textContent="AI 请求失败："+(e.message||"网络错误")+"。请检查设置页的 Base URL、Key 与模型名，或开启开放音源库匹配后用关键词直查。";return}
+    if(seq!==onlineSeq)return;
+    aiResults=cands;
+    if(!cands.length){status.textContent="AI 没有返回候选，换个关键词试试。";renderAiResults();return}
+    status.textContent="找到 "+cands.length+" 条候选。带直链的结果可试听；导入前请再次确认授权。";
+    renderAiResults();
+  }finally{setOnlineButtons(false)}
+}
+$("#btnAiDesc").addEventListener("click",()=>{const desc=$("#aiDesc").value.trim();if(!desc){$("#aiStatus").textContent="请先用一句话描述想听的歌，再点「AI 找歌」。";$("#aiDesc").focus();return}startOnlineSearch({desc})});
+$("#btnDirectImport").addEventListener("click",async()=>{const direct=$("#aiDirect").value.trim();const status=$("#aiStatus");if(!direct){status.textContent="请先粘贴音频直链，再点「导入直链」。";return}setOnlineButtons(true);try{const s=await importFromURL(direct,"direct");status.textContent=s?"直链已导入到资料库。":"直链导入失败，请检查链接。"}catch(e){status.textContent="直链导入失败："+(e.message||"网络错误")}finally{setOnlineButtons(false)}});
 
 /* ================= 初始化 ================= */
 (async function init(){
